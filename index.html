@@ -330,7 +330,7 @@
     </div>
     <section id="developer-tools" class="developer-tools" aria-labelledby="developer-title" hidden>
       <h2 id="developer-title">Strumenti del profilo programmatore</h2>
-      <p class="developer-note">Tutte le tappe e i bivi sono esplorabili. Carica una miniatura per la tappa e il ramo attualmente visualizzati; ogni versione può avere la sua immagine, salvata solo in questo browser.</p>
+      <p class="developer-note">Tutte le tappe e i bivi sono esplorabili. Carica una miniatura per la tappa e il ramo attualmente visualizzati; ogni versione può avere la sua immagine. Per pubblicarle, esporta il file nella cartella del progetto e poi esegui commit e push.</p>
       <div class="developer-controls">
         <label for="banner-image">Immagine di sfondo del banner
           <input id="banner-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
@@ -340,8 +340,9 @@
         </label>
       </div>
       <div class="developer-actions">
+        <button id="export-public-assets" class="button" type="button">Esporta immagini per il sito pubblico</button>
         <button id="clear-current-vignette" class="button secondary" type="button">Ripristina vignetta di questa tappa</button>
-        <button id="clear-images" class="button secondary" type="button">Ripristina tutte le immagini originali</button>
+        <button id="clear-images" class="button secondary" type="button">Rimuovi tutte le personalizzazioni locali</button>
       </div>
       <p id="developer-status" class="developer-status" role="status" aria-live="polite"></p>
     </section>
@@ -1150,6 +1151,9 @@
       var canUseDeveloperMode = isLocalDevelopment();
       var developerMode = canUseDeveloperMode && loadDeveloperMode();
       var developerAssets = loadDeveloperAssets();
+      var publishedAssets = { banner: '', legacyVignette: '', vignettes: {} };
+      var publishedAssetsLoaded = window.location.protocol === 'file:';
+      var publishedAssetsError = '';
 
       profileToggle.hidden = !canUseDeveloperMode;
 
@@ -1225,6 +1229,49 @@
         }
       }
 
+      function parsePublishedAssets(saved) {
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+          throw new Error('Il manifesto delle immagini deve contenere un oggetto JSON.');
+        }
+        var banner = saved.banner || '';
+        var legacyVignette = saved.legacyVignette || '';
+        if ((banner && !isStoredImage(banner)) || (legacyVignette && !isStoredImage(legacyVignette))) {
+          throw new Error('Il manifesto contiene un’immagine non valida.');
+        }
+        var vignettes = {};
+        if (saved.vignettes !== undefined && (!saved.vignettes || typeof saved.vignettes !== 'object' || Array.isArray(saved.vignettes))) {
+          throw new Error('L’elenco delle vignette nel manifesto non è valido.');
+        }
+        Object.keys(saved.vignettes || {}).forEach(function (key) {
+          if (!/^[0-9]+(?:-(?:[01]|success|hungary|egypt|netherlands|russia|none))*$/.test(key) || !isStoredImage(saved.vignettes[key])) {
+            throw new Error('Il manifesto contiene una vignetta non valida per una tappa.');
+          }
+          vignettes[key] = saved.vignettes[key];
+        });
+        return { banner: banner, legacyVignette: legacyVignette, vignettes: vignettes };
+      }
+
+      function loadPublishedAssets() {
+        if (window.location.protocol === 'file:') return;
+        fetch('./public-assets.json', { cache: 'no-cache' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status + ' durante il caricamento di public-assets.json.');
+            return response.json();
+          })
+          .then(function (saved) {
+            publishedAssets = parsePublishedAssets(saved);
+            publishedAssetsLoaded = true;
+            applyDeveloperAssets();
+            render();
+          })
+          .catch(function (error) {
+            console.error('Impossibile caricare le immagini pubblicate.', error);
+            publishedAssetsError = 'Immagini pubblicate non caricate; sono mostrate le miniature predefinite.';
+            if (developerMode) developerStatus.textContent = 'Impossibile leggere public-assets.json: ' + error.message;
+            render();
+          });
+      }
+
       function saveDeveloperAssets(nextAssets) {
         var serialized = JSON.stringify(nextAssets);
         if (serialized.length > 1900000) {
@@ -1246,8 +1293,9 @@
 
       function applyDeveloperAssets() {
         var banner = document.querySelector('.masthead');
-        if (developerAssets.banner) {
-          banner.style.backgroundImage = 'linear-gradient(rgba(38,58,45,.58), rgba(38,58,45,.58)), url("' + developerAssets.banner + '")';
+        var bannerImage = developerAssets.banner || publishedAssets.banner;
+        if (bannerImage) {
+          banner.style.backgroundImage = 'linear-gradient(rgba(38,58,45,.58), rgba(38,58,45,.58)), url("' + bannerImage + '")';
           banner.style.backgroundSize = 'cover';
           banner.style.backgroundPosition = 'center';
         } else {
@@ -1410,7 +1458,10 @@
 
       function illustration(scene, title, index) {
         var key = illustrationKey(index);
-        var image = developerAssets.vignettes[key] || developerAssets.legacyVignette;
+        var image = developerAssets.vignettes[key] ||
+          publishedAssets.vignettes[key] ||
+          developerAssets.legacyVignette ||
+          publishedAssets.legacyVignette;
         if (image) {
           return '<figure class="illustration"><img src="' + image + '" alt="' + svgEscape(title) + '"></figure>';
         }
@@ -1590,6 +1641,52 @@
         developerTools.hidden = !developerMode;
         document.getElementById('vignette-image-label').textContent =
           'Vignetta per ' + illustrationLabel(state.current);
+        document.getElementById('export-public-assets').disabled = !publishedAssetsLoaded;
+      }
+
+      async function exportPublicAssets() {
+        if (!developerMode) return;
+        if (!publishedAssetsLoaded) {
+          developerStatus.textContent = 'Attendi il caricamento delle immagini già pubblicate prima di esportare.';
+          return;
+        }
+        var manifest = {
+          version: 1,
+          banner: developerAssets.banner || publishedAssets.banner,
+          legacyVignette: developerAssets.legacyVignette || publishedAssets.legacyVignette,
+          vignettes: Object.assign({}, publishedAssets.vignettes, developerAssets.vignettes)
+        };
+        var contents = JSON.stringify(manifest, null, 2);
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            var handle = await window.showSaveFilePicker({
+              suggestedName: 'public-assets.json',
+              types: [{ description: 'Manifesto immagini Don Abierto', accept: { 'application/json': ['.json'] } }]
+            });
+            var writable = await handle.createWritable();
+            await writable.write(contents);
+            await writable.close();
+            developerStatus.textContent = 'public-assets.json salvato. Mettilo nella cartella del progetto, poi fai commit e push per aggiornare il sito.';
+          } catch (error) {
+            if (error.name === 'AbortError') {
+              developerStatus.textContent = 'Esportazione annullata.';
+              return;
+            }
+            console.error('Impossibile esportare le immagini pubbliche.', error);
+            developerStatus.textContent = 'Esportazione non riuscita: ' + error.message;
+          }
+          return;
+        }
+        var blob = new Blob([contents], { type: 'application/json' });
+        var downloadUrl = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = downloadUrl;
+        link.download = 'public-assets.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 1000);
+        developerStatus.textContent = 'public-assets.json scaricato. Copialo nella cartella del progetto, poi fai commit e push per aggiornare il sito.';
       }
 
       function handleImageUpload(input, assetName) {
@@ -1710,7 +1807,8 @@
         renderIndex();
         renderPage();
         var reached = latestReached() + 1;
-        progress.textContent = 'Tappe esplorate: ' + Math.min(reached, chapters.length) + ' / 20 · Scelte salvate su questo dispositivo';
+        progress.textContent = 'Tappe esplorate: ' + Math.min(reached, chapters.length) + ' / 20 · Scelte salvate su questo dispositivo' +
+          (publishedAssetsError ? ' · ' + publishedAssetsError : '');
         updateDeveloperControls();
         var resetButton = document.getElementById('reset');
         resetButton.disabled = hasAnyChoice() && !developerMode;
@@ -1718,6 +1816,7 @@
       }
 
       document.getElementById('print').addEventListener('click', printBook);
+      document.getElementById('export-public-assets').addEventListener('click', exportPublicAssets);
       profileToggle.addEventListener('click', function () {
         if (!canUseDeveloperMode) return;
         var nextMode = !developerMode;
@@ -1753,7 +1852,7 @@
       document.getElementById('clear-images').addEventListener('click', function () {
         if (!developerMode) return;
         if (saveDeveloperAssets({ banner: '', legacyVignette: '', vignettes: {} })) {
-          developerStatus.textContent = 'Immagini originali ripristinate.';
+          developerStatus.textContent = 'Personalizzazioni locali rimosse; restano visibili quelle già pubblicate.';
         }
       });
       document.getElementById('clear-current-vignette').addEventListener('click', function () {
@@ -1782,6 +1881,7 @@
         saveState();
       }
       render();
+      loadPublishedAssets();
     })();
   </script>
 </body>

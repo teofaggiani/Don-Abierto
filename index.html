@@ -1542,7 +1542,7 @@
           var now = new Date();
           var nextDate = chapters[state.current].day;
           var message = now.getMonth() === 11 && now.getDate() < nextDate
-            ? 'Questa pagina è sigillata fino al ' + nextDate + ' dicembre, secondo la data locale del tuo dispositivo.'
+            ? 'Questa pagina è sigillata fino al ' + nextDate + ' dicembre.'
             : 'Per aprire questa tappa, scegli prima il bivio della pagina precedente.';
           page.innerHTML = '<div class="page-content"><div class="locked"><span class="lock-mark">✧</span><strong>Pagina ancora sigillata</strong><br>' + message + '</div></div>';
           return;

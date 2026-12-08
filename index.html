@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263a2d">
+  <title>DON ABIERTO E IL PELLEGRINAGGIO DELL'AVVIENTO</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #29261d;
+      --green: #263a2d;
+      --green-light: #49624a;
+      --red: #943d31;
+      --gold: #b38a3e;
+      --paper: #f3e7c9;
+      --paper-light: #fbf3df;
+      --muted: #71674f;
+      --line: #cbb98e;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      color: var(--ink);
+      background: #e5ddc8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(255,255,255,.62), transparent 50%),
+        repeating-linear-gradient(0deg, rgba(104,76,37,.025) 0 1px, transparent 1px 5px),
+        #e5ddc8;
+    }
+    button { font: inherit; }
+    .masthead {
+      padding: 28px 20px 24px;
+      color: #f9f0d7;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at center, rgba(179,138,62,.18), transparent 70%),
+        var(--green);
+      border-bottom: 5px double var(--gold);
+    }
+    .masthead::before, .masthead::after {
+      content: "✦";
+      display: block;
+      color: #d7b76b;
+      font-size: 15px;
+    }
+    .masthead h1 {
+      max-width: 1000px;
+      margin: 8px auto 5px;
+      font-size: clamp(1.35rem, 3.8vw, 2.45rem);
+      line-height: 1.15;
+      letter-spacing: .045em;
+      font-variant: small-caps;
+    }
+    .masthead p { max-width: 900px; margin: 8px auto 0; color: #e7d8ad; font-style: italic; line-height: 1.55; }
+    .shell { width: min(1120px, calc(100% - 28px)); margin: 24px auto 48px; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .progress { color: #4a4939; font-size: .94rem; }
+    .toolbar-actions, .navigation { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .button {
+      min-height: 42px;
+      padding: 8px 14px;
+      border: 1px solid #6f5730;
+      border-radius: 4px;
+      color: #fff7e2;
+      background: var(--green);
+      box-shadow: 0 2px 0 rgba(40,34,23,.18);
+      cursor: pointer;
+    }
+    .button:hover:not(:disabled) { background: #354d39; }
+    .button.secondary { color: var(--ink); background: #f5ead0; }
+    .button:disabled { opacity: .46; cursor: not-allowed; }
+    .button:focus-visible, .chapter-link:focus-visible, .choice:focus-visible {
+      outline: 3px solid #d59b32;
+      outline-offset: 3px;
+    }
+
+    .book-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .index {
+      position: sticky;
+      top: 12px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      padding: 14px 12px;
+      border: 1px solid var(--line);
+      background: rgba(251,243,223,.85);
+      box-shadow: 0 4px 14px rgba(48,39,23,.08);
+    }
+    .index h2 { margin: 0 0 10px; color: var(--green); font-size: 1.06rem; font-variant: small-caps; }
+    .chapter-link {
+      display: block;
+      width: 100%;
+      gap: 6px;
+      padding: 7px 5px;
+      border: 0;
+      border-bottom: 1px dotted #c6b58c;
+      color: #403b2c;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .chapter-link:hover:not(:disabled), .chapter-link[aria-current="page"] { color: var(--red); }
+    .chapter-link[aria-current="page"] { font-weight: bold; }
+    .chapter-link:disabled { color: #96907e; cursor: not-allowed; }
+    .chapter-link .seal { color: var(--green-light); }
+    .chapter-link:disabled .seal { color: #aaa28e; }
+    .chapter-top { display: flex; justify-content: space-between; gap: 6px; font-size: .79rem; }
+    .chapter-code { color: var(--red); font-weight: bold; }
+    .chapter-date { margin-right: 6px; }
+    .chapter-name { display: block; margin-top: 2px; font-size: .78rem; line-height: 1.25; }
+    .chapter-destination { display: block; margin-top: 2px; color: var(--muted); font-size: .7rem; line-height: 1.2; }
+
+    .page {
+      position: relative;
+      min-height: 720px;
+      padding: clamp(20px, 5vw, 54px);
+      overflow: hidden;
+      border: 1px solid #bca777;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.38), transparent 75%),
+        repeating-linear-gradient(90deg, rgba(102,74,35,.025) 0 1px, transparent 1px 7px),
+        var(--paper);
+      box-shadow: 0 9px 28px rgba(48,39,23,.16), inset 0 0 55px rgba(133,95,42,.08);
+    }
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      pointer-events: none;
+      border: 1px solid rgba(146,111,53,.42);
+    }
+    .page::after {
+      content: "❧";
+      position: absolute;
+      top: 12px;
+      right: 24px;
+      color: rgba(148,61,49,.55);
+      font-size: 32px;
+    }
+    .page-content { position: relative; z-index: 1; }
+    .chapter-kicker { color: var(--red); text-align: center; font-size: .9rem; letter-spacing: .14em; font-variant: small-caps; }
+    .chapter-place { margin: 5px 0 0; color: var(--muted); text-align: center; font-size: .91rem; font-style: italic; }
+    .page h2 {
+      margin: 8px 0 5px;
+      color: var(--green);
+      text-align: center;
+      font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+      line-height: 1.15;
+      font-variant: small-caps;
+    }
+    .ornament { margin: 8px 0 20px; color: var(--gold); text-align: center; letter-spacing: .45em; }
+    .story { max-width: 760px; margin: auto; font-size: 1.1rem; line-height: 1.8; }
+    .story p { margin: 0 0 1.05em; text-align: justify; }
+    .story p:first-child::first-letter {
+      float: left;
+      padding: .05em .13em 0 0;
+      color: var(--red);
+      font-size: 3.5em;
+      line-height: .8;
+    }
+    .branch-note {
+      margin: 18px auto;
+      padding: 10px 15px;
+      border-left: 3px solid var(--gold);
+      color: #554b35;
+      background: rgba(179,138,62,.09);
+      font-size: .98rem;
+      font-style: italic;
+      line-height: 1.55;
+    }
+    .story p.branch-prose {
+      margin: 16px 0;
+      padding: 11px 15px;
+      border-left: 3px solid var(--gold);
+      background: rgba(179,138,62,.09);
+      font-style: italic;
+      text-align: left;
+    }
+    .illustration {
+      max-width: 690px;
+      margin: 22px auto 10px;
+      border: 1px solid #b9a36f;
+      background: #e8ddb9;
+      box-shadow: 0 4px 12px rgba(46,39,25,.12);
+    }
+    .illustration svg { display: block; width: 100%; height: auto; }
+    .caption { margin: 7px 0 23px; color: var(--muted); text-align: center; font-size: .9rem; font-style: italic; }
+    .choice-box {
+      max-width: 760px;
+      margin: 24px auto 0;
+      padding: 17px;
+      border: 1px solid var(--line);
+      background: rgba(255,249,232,.72);
+    }
+    .choice-box h3 { margin: 0 0 7px; color: var(--red); text-align: center; font-size: 1.15rem; font-variant: small-caps; }
+    .choice-prompt { margin: 0 0 12px; text-align: center; line-height: 1.55; }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .choice {
+      min-height: 58px;
+      padding: 11px 13px;
+      border: 1px solid #9a8250;
+      color: var(--ink);
+      background: #f1e4c4;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .choice:hover { border-color: var(--red); background: #f7ebd0; }
+    .choice[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 2px var(--green); background: #e5e9d8; }
+    .choice .choice-mark { display: block; margin-bottom: 3px; color: var(--red); font-size: .78rem; font-variant: small-caps; }
+    .ending {
+      margin: 18px auto;
+      padding: 16px;
+      border: 2px double var(--gold);
+      background: #f7edcf;
+      text-align: center;
+      line-height: 1.7;
+    }
+    .ending h3 { margin: 0 0 8px; color: var(--red); font-size: 1.35rem; font-variant: small-caps; }
+    .navigation { justify-content: space-between; max-width: 760px; margin: 22px auto 0; }
+    .locked {
+      padding: 28px;
+      border: 1px dashed #aa9566;
+      color: #655b44;
+      background: rgba(255,249,232,.65);
+      text-align: center;
+      line-height: 1.7;
+    }
+    .locked .lock-mark { display: block; color: var(--gold); font-size: 2rem; }
+    .footer-note { margin: 20px 0 0; color: #625b48; text-align: center; font-size: .88rem; line-height: 1.5; }
+    .screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 18px, 680px); margin-top: 15px; }
+      .book-layout { grid-template-columns: 1fr; }
+      .index { position: static; max-height: none; }
+      .chapter-list { display: flex; gap: 5px; padding-bottom: 5px; overflow-x: auto; }
+      .chapter-link { min-width: 82px; display: block; padding: 7px; border: 1px solid #c6b58c; text-align: center; }
+      .chapter-link .chapter-date { display: block; font-size: .75rem; }
+      .chapter-name { display: none; }
+      .chapter-destination { display: none; }
+      .chapter-top { display: block; }
+      .page { min-height: 0; padding: 28px 20px; }
+      .story { font-size: 1.02rem; }
+      .choices { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      :root { background: white; }
+      body { background: white; }
+      .masthead { padding: 12px; color: var(--ink); background: white; border-bottom: 2px solid var(--gold); }
+      .masthead p { color: var(--ink); }
+      .shell { width: 100%; margin: 0; }
+      .toolbar, .index, .choice-box, .navigation, .footer-note { display: none !important; }
+      .book-layout { display: block; }
+      #book-page { display: none !important; }
+      .page { min-height: 0; padding: 12mm 10mm; border: 0; box-shadow: none; break-after: page; background: var(--paper-light); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .page::before { inset: 4px; }
+      .page-content { display: none; }
+      .print-page { display: block; }
+      .print-page .page-content { display: block; }
+      .print-page:last-child { break-after: auto; }
+      .print-page .story { font-size: 11pt; line-height: 1.55; }
+      .print-page .illustration { max-width: 150mm; }
+      .print-page:last-child .story { font-size: 10pt; line-height: 1.25; }
+      .print-page:last-child .illustration { max-width: 125mm; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <h1>Don Abierto e il pellegrinaggio dell'Avviento</h1>
+    <p>Venti tappe dalla Mancha spagnola a Betlemme, attraversando Castiglia, Aragona, Francia, Italia, Adriatico, Grecia e Levante. Ogni tappa si apre secondo la data del calendario locale.</p>
+  </header>
+
+  <main class="shell">
+    <div class="toolbar">
+      <div id="progress" class="progress" aria-live="polite"></div>
+      <div class="toolbar-actions">
+        <button id="print" class="button secondary" type="button">Esporta in PDF</button>
+        <button id="reset" class="button secondary" type="button">Ricomincia il libro</button>
+      </div>
+    </div>
+    <div class="book-layout">
+      <nav class="index" aria-label="Indice delle tappe">
+        <h2>Indice del pellegrinaggio</h2>
+        <div id="chapter-list" class="chapter-list"></div>
+      </nav>
+      <article id="book-page" class="page" aria-live="polite"></article>
+    </div>
+    <p class="footer-note">Le tappe si aprono secondo la data locale del tuo dispositivo. Le tue scelte restano salvate in questo browser. Per creare il PDF, scegli “Salva come PDF” nella finestra di stampa.</p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORE_KEY = 'don-abierto-avviento-v1';
+      var chapters = [
+        {
+          day: 8, title: 'Il sigillo che non sapeva tacere', scene: 'seal',
+          paragraphs: [
+            'Nell’anno in cui i calendari erano scritti a mano e i lunedì capitavano quando volevano, Don Abierto della Mancha, signore della Nobile Casa di Prato Bruciato, udì bussare alla porta. Era pelato e tozzo, saldo come un barile ben educato e già pronto per una lunga camminata, benché il cortile finisse dopo dodici passi. Dalla sua casa, tra i campi aridi e gli oliveti della Mancha, si vedevano mulini bianchi girare al vento sopra una pianura color ocra.',
+            'Il messaggero Betta aveva capelli castani, il volto segnato da inverni e dispacci e la pazienza di chi ha visto troppi sigilli mal fatti. Consegnò una pergamena senza mittente. Vi si leggeva soltanto: «A Betlemme si conserva una cosa che può cambiare il destino di molti». Don Abierto non sapeva quale cosa; seppe però che il destino, se lasciato senza sorveglianza, tendeva a fare di testa propria. Alle diciotto si lavò, come sempre, bevve una birra cerimoniale e preparò lo zaino.'
+          ],
+          prompt: 'Prima di partire, quale disciplina imporrà al proprio viaggio?',
+          options: ['A — Seguire il cammino segnato sulla vecchia carta di famiglia.', 'B — Affidarsi alle indicazioni di Betta e alle stelle.'],
+          variants: [
+            'La carta, macchiata di zuppa e orgoglio, indicava la strada più lunga. Don Abierto la trovò rassicurante: una strada breve avrebbe potuto finire troppo presto.',
+            'Betta indicò la Stella del Mattino. «Non quella», precisò poi, «quella è una lanterna del pollaio». Il pellegrino partì ugualmente con fiducia.'
+          ]
+        },
+        {
+          day: 8, title: 'Un secondo paio di stivali', scene: 'boots',
+          paragraphs: [
+            'Dopo appena un miglio, Don Abierto scoprì che qualcuno camminava dietro di lui. Era Le Maitre Mathieu, trovatore francese, piccolo, castano, con una riga perfetta e una sonnolenza che lo coglieva persino mentre accordava il liuto. Lo seguiva la sua allieva Gaiette, adulta e di pazienza robusta, che gli teneva il tempo con un sonaglio.',
+            'Mathieu dichiarò di essere lì per caso; il suo liuto portava però un ritratto di Don Abierto, rifinito con una cura che il caso raramente dedica ai baffi. Il cavaliere non era sicuro di gradire quella devozione itinerante. In compenso, Mathieu conosceva una scorciatoia per la prima locanda.'
+          ],
+          prompt: 'Come gestirà il trovatore che gli cammina alle calcagna?',
+          options: ['A — Accettare la compagnia, ma a distanza di un braccio.', 'B — Dargli una mappa e chiedergli di precederlo.'],
+          variants: [
+            'Mathieu accettò la distanza con un sospiro teatrale; Gaiette la misurò col sonaglio e la trovò ragionevole.',
+            'Mathieu partì in avanscoperta e si addormentò sul primo muretto. La mappa, invece, continuò il viaggio da sola nella bisaccia di Don Abierto.'
+          ]
+        },
+        {
+          day: 9, title: 'La taverna delle tre schiume', scene: 'tavern',
+          paragraphs: [
+            'Al nono giorno il pellegrino raggiunse l’osteria di Bibitos, oste pelato e grassoccio, il quale gli servì una bevanda color rame che chiamava birra e che, secondo il sapore, aveva attraversato almeno tre guerre.',
+            '«Le vostre imprese sono già leggenda», disse Bibitos, benché Don Abierto avesse compiuto soltanto il viaggio dalla porta al tavolo. Proprio allora arrivò David De Las Torres, architetto del Papa, a proporre un nuovo ponte per il ruscello dietro la taverna. Dopo il pasto comune, il cavaliere dovette chiedere indicazioni per la latrina con la gravità di un ambasciatore. Prima di ripartire accese la sua pipa di tabacco; Bibitos interpretò il gesto come un piano strategico e gli offrì una mappa.'
+          ],
+          prompt: 'Per riprendere la strada, che cosa porterà con sé?',
+          options: ['A — La mappa di Bibitos, macchiata ma dettagliata.', 'B — Una borraccia d’acqua e indicazioni affidabili del mugnaio.'],
+          variants: ['La mappa raffigurava persino un drago, che Bibitos sosteneva di aver visto nel tino.', 'Il mugnaio indicò il sentiero giusto e aggiunse: «L’acqua non ha retrogusto di rame».']
+        },
+        {
+          day: 10, title: 'Il frate e il secolo nuovo', scene: 'friar',
+          paragraphs: [
+            'Il sentiero passava accanto a una cappella dove Fra’ Barzotten, tedesco dai capelli rossi e dalla stempiatura filosofica, discuteva con una campana. Polemizzava col mondo, con le tasse, con la pendenza delle strade e soprattutto con chi sosteneva che i giovani non avessero più rispetto per le buone maniere.',
+            'Seguiva con interesse le mode delle ragazze adulte del paese, ma le sue avances si arrestavano sempre davanti a un cortese «no»; allora tornava a prendersela con la società, che almeno non poteva arrossire. Le Maitre Mathieu arrivò poco dopo, suonò tre note e si addormentò in piedi. Don Abierto lo invitò a camminare: una discussione in salita, pensò, avrebbe avuto il vantaggio di accorciarsi da sola.'
+          ],
+          prompt: 'Fra’ Barzotten vuole unirsi al pellegrinaggio. Che incarico gli affiderà Don Abierto?',
+          options: ['A — Custodire il taccuino delle lamentele del gruppo.', 'B — Leggere i cartelli e tacere davanti ai bivi.'],
+          variants: ['Il frate inaugurò il taccuino con una critica alla qualità della carta.', 'Il frate lesse i cartelli ad alta voce; al bivio successivo commentò comunque la loro calligrafia.']
+        },
+        {
+          day: 11, title: 'La cartolina della Fata', scene: 'fairy',
+          paragraphs: [
+            'Nel bosco di French comparve la Fata Influenciova, avvolta in una mantella scintillante e accompagnata da cartoline viventi: immagini parlanti che promettevano una vita facile a chi si fermasse ad ammirarle. Le figure erano adulte, elegantissime e perfettamente capaci di scegliere per sé; una di loro invitò Don Abierto a posare per un ritratto. Arrivò anche David De Las Torres, che aveva costruito un padiglione per la Fata: l’edificio si inclinò mentre lui ne lodava la simmetria.',
+            'Il cavaliere esitò. Gli piacevano le belle figure, ma sapeva che ogni sosta poteva trasformarsi in una settimana di commenti e una tassa sul sorriso. Fra’ Barzotten, invece, si perse in una dissertazione sulle mode, senza che nessuna cartolina gli avesse chiesto un parere.'
+          ],
+          prompt: 'La compagnia deve riprendere il cammino. Don Abierto sceglie…',
+          options: ['A — Ringraziare la Fata e proseguire con un saluto.', 'B — Posare per il ritratto, chiedendo prima il consenso di tutti.'],
+          variants: ['La Fata gli donò una cartolina in bianco: «Per le imprese che verranno».', 'Il ritratto lo mostrò più alto di quanto fosse; Don Abierto lo giudicò un documento storico.']
+        },
+        {
+          day: 12, title: 'L’architetto dalla fortuna obliqua', scene: 'tower',
+          paragraphs: [
+            'A una città di frontiera li accolse David De Las Torres, architetto del Papa: magro, riccio, coi baffi e un pizzetto così preciso da sembrare tracciato con riga e compasso. Aveva appena ereditato una fortuna smisurata e progettava un ponte per attraversare un ruscello largo quanto una tovaglia.',
+            'L’opera venne inaugurata con trombe, discorsi e una colomba che si rifiutò di partecipare. Tre giorni dopo, il ponte si sedette nel fango. David prese appunti, annunciò che il cedimento confermava una nuova teoria e si offrì di progettare una passerella più costosa.'
+          ],
+          prompt: 'Per attraversare il ruscello, quale soluzione preferirà Don Abierto?',
+          options: ['A — La passerella provvisoria di David, dopo averla provata a piedi.', 'B — Il guado indicato dai pescatori del posto.'],
+          variants: ['La passerella resistette a Don Abierto e a una capra; David la dichiarò un trionfo di scala contenuta.', 'Il guado arrivava al ginocchio e non richiedeva né inaugurazione né colomba.']
+        },
+        {
+          day: 13, title: 'Il passo che non era una passeggiata', scene: 'mountain',
+          paragraphs: [
+            'Le montagne si levarono davanti a loro come un consiglio non richiesto. Gli abitanti del villaggio raccomandarono di non tentare il passo alto: c’era neve, il sentiero era stretto e nessuno aveva mai visto Don Abierto camminare in salita senza negoziare con la salita. David De Las Torres aveva finanziato una scalinata di pietra per salire al valico; metà dei gradini era già scesa a valle.',
+            '«Una passeggiata lunga è pur sempre una passeggiata», dichiarò lui, e imboccò il sentiero più difficile. Quando una pietra si mosse sotto i suoi stivali, l’alpino Rivo lo afferrò per il mantello. Era abbronzato, forte e gentile; parlava con una grammatica tutta sua, ma con una presa chiarissima.'
+          ],
+          prompt: 'Rivo propone due vie per scendere dalla cresta. Don Abierto…',
+          options: ['A — Accetta la corda e segue il sentiero sicuro.', 'B — Insiste per una scorciatoia, promettendo prudenza.'],
+          variants: ['Rivo annodò la corda e disse: «Adesso camminiamo dove montagna non fa scherzi».', 'La scorciatoia finì davanti a un precipizio. Rivo sospirò: la prudenza, a quanto pareva, era rimasta al villaggio.']
+        },
+        {
+          day: 14, title: 'L’orso che voleva il pranzo', scene: 'bear',
+          paragraphs: [
+            'Un orso bruno sbucò tra i pini e fissò il sacco delle provviste. Don Abierto amava gli orsi da sempre, soprattutto quando si trovavano dall’altra parte di un recinto. Fra’ Barzotten propose un sermone sulla proprietà privata; Rivo suggerì, con maggior precisione, di non predicare a un animale affamato.',
+            'Il cavaliere ricordò che la bresaola e l’ananas facevano dimagrire, almeno secondo i suoi calcoli, benché il mantello tirasse un poco sui bottoni. Sacrificò una mela, l’orso la annusò e la lasciò cadere con la dignità di un giudice. Poi si allontanò, forse deluso dalla cucina.'
+          ],
+          prompt: 'Quale dono offrirà all’orso, senza avvicinarsi troppo?',
+          options: ['A — Lasciare la mela e arretrare in silenzio.', 'B — Lasciare un pezzo di pane sul sentiero e tornare al villaggio.'],
+          variants: ['La mela rotolò a valle; l’orso seguì il proprio appetito altrove.', 'Rivo posò il pane lontano e guidò tutti indietro. Don Abierto salutò l’orso da una distanza rispettabile.']
+        },
+        {
+          day: 15, title: 'Il ricevimento senza invitato', scene: 'invitation',
+          paragraphs: [
+            'Giunse un invito di Don Diego de la Vega per un ricevimento in una villa lontana. Il nome di Don Abierto non figurava nella lista degli invitati, ma compariva sulla busta, sul nastro e, per ragioni che nessuno seppe spiegare, sul conto del postino.',
+            'Fra’ Barzotten propose di presentarsi lo stesso e discutere il concetto di ospitalità. Don Abierto preferì non rischiare un duello con un portiere in livrea. Scrisse invece un breve racconto comico sul viaggio: il protagonista camminava tanto che il paesaggio, per educazione, gli lasciava il passo.'
+          ],
+          prompt: 'Che uso fare dell’invito non proprio rivolto a lui?',
+          options: ['A — Restituirlo con una nota gentile.', 'B — Seguire la strada pubblica fino al villaggio vicino.'],
+          variants: ['Il postino ripartì con la busta e un nuovo rispetto per la calligrafia.', 'La strada pubblica conduceva a una fiera; nessuno controllava le liste degli ospiti.']
+        },
+        {
+          day: 16, title: 'Peròs, gigante dalla mano sfortunata', scene: 'giant',
+          paragraphs: [
+            'Alla fiera incontrarono Peròs, gigante greco buono come pane appena sfornato. Sollevò il carro impantanato di Don Abierto con una mano e con l’altra teneva stretta una borsa da gioco. Poco prima aveva sollevato una colonna del campanile di David De Las Torres, crollata durante l’inaugurazione. Aveva una debolezza per i dadi: ogni volta che li lanciava, il suo buonumore perdeva una moneta.',
+            'Peròs indicò un sentiero verso sud e si unì alla compagnia per un tratto. Poi vide un tavolo da gioco, giurò che sarebbe stata l’ultima partita e si sedette. L’ultima partita si rivelò una famiglia numerosa: Don Abierto proseguì, grato per l’aiuto e dispiaciuto per la matematica.'
+          ],
+          prompt: 'Peròs vi ha lasciato una borsa e due indicazioni. Quale seguire?',
+          options: ['A — La via dei mercanti, più lunga ma frequentata.', 'B — La scorciatoia del guado, indicata da una freccia storta.'],
+          variants: ['La via dei mercanti offriva ponti, locande e un numero ragionevole di carretti.', 'La freccia storta indicava tre direzioni diverse; Don Abierto scelse quella con meno fango.']
+        },
+        {
+          day: 17, title: 'Il conte e il compito impossibile', scene: 'count', route: 'count',
+          paragraphs: [
+            'Il conte Cesari li raggiunse a cavallo. Biondo, riccio e bello in quella maniera che rendeva più severi gli specchi, era di rango superiore a Don Abierto e aveva un dono: affidargli incarichi sproporzionati con l’aria di chi concede un favore.',
+            '«Consegnerete questo registro al prossimo confine», ordinò. Il registro pesava come un vitello e conteneva soltanto inventari di candele. Don Abierto cercò di spiegare che un pellegrino non era un mulo da scrittura. Il conte annuì, lodò la sua eloquenza e aggiunse al carico una scatola di ceralacca.'
+          ],
+          prompt: 'Come risponderà al conte, senza compromettere il cammino?',
+          options: ['A — Accettare il registro e chiedere una ricevuta.', 'B — Proporre di dividere il carico con un corriere.'],
+          variants: ['Il conte firmò una ricevuta con svolazzi tanto grandi da consumare mezza pagina.', 'Il corriere accettò la scatola, ma il conte affidò a Don Abierto il registro. La nobiltà sapeva essere creativa.']
+        },
+        {
+          day: 18, title: 'Le Ninfine Pelliccine', scene: 'nymphs',
+          paragraphs: [
+            'Nel bosco apparvero le Ninfine Pelliccine, adulte custodi dei sentieri, con unghie lunghe, decorate e lucide come miniature dipinte. Si presentarono con cortesia e invitarono i viandanti a una danza. Fra’ Barzotten dimenticò per un momento la sua polemica universale; quando una ninfa rifiutò il suo invito, lui si scusò e tornò a discutere di tasse.',
+            'Don Abierto ammirò le unghie, che avrebbero potuto aprire una lettera senza romperla, e chiese il permesso prima di guardare da vicino. Le ninfe risero, gli mostrarono la via più sicura e gli insegnarono un passo di danza che richiedeva meno equilibrio di quanto lui possedesse.'
+          ],
+          prompt: 'Le ninfe offrono un ballo oppure una guida tranquilla. Che sceglie?',
+          options: ['A — Accetta il ballo, seguendo il ritmo e i confini indicati.', 'B — Ringrazia e si fa guidare lungo il sentiero.'],
+          variants: ['Il ballo durò una canzone. Don Abierto inciampò solo due volte, risultato che annotò come record.', 'La guida condusse il gruppo fuori dal bosco prima del tramonto; il frate rimase con un ritornello in testa.']
+        },
+        {
+          day: 19, title: 'Il dispaccio nella pioggia', scene: 'letter',
+          paragraphs: [
+            'Betta ricomparve sotto una pioggia sottile, portando un dispaccio cucito dentro il cappello. Parlava di una resina orientale, di una pipa antica e di un segreto custodito vicino a Betlemme. Nessuno scrisse ancora il nome della sostanza; la pergamena si interrompeva proprio dove l’inchiostro avrebbe dovuto diventare interessante.',
+            'Mathieu lesse il messaggio, sbadigliò e si addormentò in piedi contro un cipresso. Gaiette lo tenne dritto col liuto. Don Abierto comprese che il viaggio non cercava soltanto una reliquia: cercava una risposta a una domanda che nessuno aveva ancora avuto il coraggio di formulare.'
+          ],
+          prompt: 'Il dispaccio è illeggibile in due punti. Quale indizio seguire?',
+          options: ['A — La parola “resina”, ricopiata con cura.', 'B — Il disegno di una pipa accanto a una stella.'],
+          variants: ['La resina poteva essere balsamo, incenso o una faccenda da speziale; Don Abierto segnò tutte e tre.', 'La pipa era disegnata con un cannello elegante e un fumo a forma di punto interrogativo.']
+        },
+        {
+          day: 20, title: 'Un panda nella tormenta', scene: 'panda',
+          paragraphs: [
+            'Il sentiero si strinse sopra una gola. La neve cadde di traverso e il registro del conte scivolò verso il vuoto, trascinando con sé il suo proprietario. Nello zaino, il progetto di un ponte di David De Las Torres si piegò in due, quasi a suggerire una strategia. Don Abierto afferrò una radice; la radice, meno devota, si staccò.',
+            'Allora apparve un Panda Salvatore, enorme, bianco e nero, con un’espressione di calma amministrativa. Lo tirò in salvo con una zampa e indicò una cengia riparata. Nessuno seppe spiegare come un panda fosse arrivato lì; il panda non sembrava avere intenzione di compilare una relazione. Don Abierto lo ringraziò con una riverenza che quasi lo riportò nella gola.'
+          ],
+          prompt: 'Il panda indica due ripari. Quale imboccare?',
+          options: ['A — La cengia bassa, larga e riparata.', 'B — La grotta vicina, dopo aver controllato che sia vuota.'],
+          variants: ['La cengia portò il gruppo al rifugio con tutte le ossa al loro posto.', 'La grotta era vuota, salvo una pigna e un’eco che ripeteva «piano».']
+        },
+        {
+          day: 21, title: 'Il nome che comincia a fumare', scene: 'pipe',
+          paragraphs: [
+            'Al riparo, Don Abierto riaprì il dispaccio. La resina era chiamata “mirra”, ma una glossa parlava di un fumo capace di mostrare in anticipo gli esiti delle partite di Balonpiede, antico gioco di palla praticato da squadre che litigavano anche prima del fischio.',
+            'Don Abierto si drizzò. A Prato Bruciato, una compagnia di amici organizzava una lega di fantacalcio, nome inspiegabilmente moderno per una passione assai antica: scegliere i giocatori e poi pentirsene. La mirra, se il messaggio era vero, avrebbe potuto aiutarlo a schierare la formazione migliore. La chiamò sottovoce Mirra Svapante, e il nome riempì la grotta come una profezia profumata.'
+          ],
+          prompt: 'Che cosa fare con la rivelazione appena ricevuta?',
+          options: ['A — Cercare uno speziale e verificare la sostanza.', 'B — Proseguire verso Betlemme senza provare il fumo.'],
+          variants: ['Lo speziale confermò che la parola era corretta, non la profezia. «Sono due mestieri diversi», disse.', 'Don Abierto ripose la pipa. Una promessa non era ancora una prova, e lui desiderava arrivare intero.']
+        },
+        {
+          day: 22, title: 'Le mappe delle quattro perdizioni', scene: 'compass', route: 'fate-a',
+          paragraphs: [
+            'Le mappe superstiti indicavano quattro rotte, due per ciascun foglio: la pianura d’Ungheria e le rive del Nilo, oppure i canali d’Olanda e la strada russa. Erano percorsi di mercanti, annotati prima che qualcuno li scambiasse per profezie. Una nota del conte Cesari ricordava che i suoi incaricati avevano uffici nei Paesi Bassi.',
+            'Don Abierto li ripiegò nel taccuino. «Una carta non è il destino», disse. Il taccuino, che non aveva mai parlato, non lo contraddisse. Una scelta avrebbe stabilito quale coppia di rotte restava a portata di mano; più avanti, il pellegrino avrebbe dovuto scegliere ancora.'
+          ],
+          prompt: 'Quale coppia di mappe terrà più vicina?',
+          options: ['A — Ungheria e rive del Nilo.', 'B — Canali d’Olanda e strada russa.'],
+          variants: ['Il foglio odorava di spezie e di locande illuminate fino a tardi.', 'Il foglio odorava di pioggia, inchiostro e conversazioni molto lunghe.']
+        },
+        {
+          day: 23, title: 'La strada che parve più corta', scene: 'letter', route: 'fate-b',
+          paragraphs: [
+            'Al crocevia, Don Abierto scelse una delle mappe che aveva conservato. La nota a margine ricordava che ciascuna conteneva due destinazioni e che il vento, pur essendo un pessimo postino, non aveva ancora deciso quale delle due recapitare.',
+            'Il cavaliere mise un segnalibro nella carta e proseguì verso Betlemme. La Mirra Svapante era vicina, ma le bussole avevano ancora un carattere difficile e il cammino, come spesso accade, non aveva letto il programma.'
+          ],
+          prompt: 'Quale strada segnerà sulla mappa scelta ieri?',
+          options: ['A — La prima rotta, quella della pianura o dei canali.', 'B — La seconda rotta, quella del Nilo o della Russia.'],
+          variants: ['La rotta scelta sembrava comoda. Don Abierto sospettò subito di quella comodità.', 'La rotta scelta era più lunga, ma offriva una locanda e forse una sedia.']
+        },
+        {
+          day: 24, title: 'La vigilia delle due bussole', scene: 'star', route: 'fate-b',
+          paragraphs: [
+            'La vigilia di Natale li trovò su una strada bianca. Mathieu si addormentò seduto, il liuto sulle ginocchia; Gaiette gli mise una coperta sulle spalle. Fra’ Barzotten scrisse una critica alla neve, che cadeva senza aver consultato nessuno.',
+            'Don Abierto vide due bussole: una indicava la stella segnata sulla carta; l’altra tremava verso una scorciatoia. Il Panda Salvatore, ormai lontano, apparve per un istante tra i fiocchi e fece un cenno indecifrabile. Poteva significare “segui la via sicura” oppure “hai una foglia sulla testa”.'
+          ],
+          prompt: 'Quale bussola seguirà Don Abierto?',
+          options: ['A — La bussola ferma sulla stella e sulla via battuta.', 'B — La bussola che promette una scorciatoia.'],
+          variants: ['La stella restò al suo posto, cosa che Don Abierto trovò rassicurante.', 'La bussola girò tre volte e si fermò; Don Abierto decise che aveva scelto con convinzione.']
+        },
+        {
+          day: 25, title: 'Il bivio davanti a Betlemme', scene: 'bethlehem', route: 'risk',
+          paragraphs: [
+            'All’alba del venticinque dicembre apparvero le mura di Betlemme. Betta aprì l’ultimo dispaccio: la Mirra Svapante si trovava oltre la porta, custodita da uno speziale che chiedeva una sola cosa in cambio: una scelta senza fretta.',
+            'Don Abierto aveva percorso miglia, salvato un registro, evitato almeno una caduta e fatto amicizia con un panda che nessun cartografo avrebbe ammesso di conoscere. Adesso poteva seguire la luce della stella, oppure fidarsi della scorciatoia indicata dalla bussola inquieta. Il destino del pellegrino era ancora suo; il destino della formazione di Prato Bruciato, per ora, poteva attendere.'
+          ],
+          prompt: 'Davanti alla porta di Betlemme, a quale indicazione si affiderà?',
+          options: ['A — Alla stella e alla strada indicata da Betta.', 'B — Alla scorciatoia della bussola tremante.'],
+          variants: ['La strada della stella era più lunga, ma ogni pietra aveva l’aria di sapere dove portava.', 'La scorciatoia tagliava tra due colline. Il vento la chiamò “pratica”; Betta la chiamò “non verificata”.']
+        },
+        {
+          day: 25, title: 'Il fumo, la neve e il finale', scene: 'ending',
+          paragraphs: [
+            'Don Abierto si fermò prima dell’ultima soglia. Per una volta non cercò di dimagrire con un calcolo, né di abbreviare la strada con un desiderio. Guardò il proprio taccuino: tutte le decisioni erano lì, ordinate come una piccola corte di testimoni.'
+          ],
+          prompt: 'Con quale promessa chiuderà il suo taccuino?',
+          options: ['A — «Userò ogni previsione con misura e condividerò il merito».', 'B — «La prossima camminata sarà più breve; o almeno meglio provvista».'],
+          variants: [
+            'Il pellegrino promise di non confondere una previsione con una certezza. La promessa durò quasi fino alla prima partita.',
+            'Il pellegrino promise una camminata breve. Il suo cavallo, sentendo la notizia, sembrò sollevato.'
+          ]
+        }
+      ];
+
+      var storyAdditions = [
+        {
+          continuation: 'Prima di chiudere il portone, il signore fece l’inventario delle provviste: due pagnotte, una borraccia, un mantello, una pipa e un bottone di ricambio. Il bottone fu messo in una tasca separata, «per evitare che si smarrisca insieme al resto». Nessuno ebbe il coraggio di chiedere quale fosse il piano B. Don Abierto controllò i lacci degli stivali e partì con la solennità di chi non sa ancora dove dormirà, ma ha già deciso di camminare parecchio.'
+        },
+        {
+          continuation: 'Il trovatore portava una coperta, tre spartiti e una lettera mai spedita. Gaiette spiegò che Mathieu aveva scritto la lettera a Don Abierto, poi si era addormentato prima di decidere come iniziarla. Il cavaliere la restituì senza aprirla: la curiosità, disse, era una virtù da tenere al guinzaglio.',
+          incoming: [
+            'La carta di famiglia li condusse lungo una strada sassosa, dove ogni pietra sembrava essere stata messa lì per correggere la postura del pellegrino. Mathieu camminò al passo concordato e suonò soltanto quando Don Abierto lo chiedeva. Per la prima volta, il trovatore parve un compagno e non un’ombra con un liuto.',
+            'Seguendo la stella, i due trovarono Mathieu addormentato su un muretto, con la mappa sotto la testa. Gaiette aveva tracciato il percorso sul retro di uno spartito: le note più alte indicavano il nord, quelle basse le locande. Don Abierto lo svegliò con una domanda, non con una spinta.'
+          ]
+        },
+        {
+          continuation: 'A tavola, Don Abierto appese il mantello vicino alla porta e si sedette con la schiena rivolta alla finestra, per sorvegliare sia l’uscita sia il tegame. Dopo il pasto comune domandò con discrezione la strada per la latrina; Bibitos gli indicò tre corridoi e una scala che terminava in cantina.',
+          incoming: [
+            'Mathieu restò a un braccio di distanza, ma il suo liuto arrivava fino al tavolo. Suonò una melodia per coprire il rumore della pessima birra; Bibitos la scambiò per un inno alla propria taverna e offrì un secondo boccale. Don Abierto lo accettò soltanto dopo aver chiesto se contenesse davvero birra.',
+            'La mappa in avanscoperta riportò Mathieu all’osteria prima del suo proprietario: si era addormentato sopra il drago disegnato da Bibitos. Il foglio rivelò una porta sul retro e una scorciatoia verso il mulino. Don Abierto raggiunse la taverna con un po’ di fango in meno e un trovatore in più.'
+          ]
+        },
+        {
+          continuation: 'Il mugnaio raccontò che quella cappella era stata costruita da tre generazioni di muratori e ricostruita da quattro generazioni di campane. Don Abierto si chiese come potesse esserci una generazione di campane; Fra’ Barzotten rispose che la società moderna aveva smesso di rispettare perfino il bronzo.',
+          incoming: [
+            'La carta di Bibitos disegnava un ponte, una torre e un drago, tutti nello stesso punto. David De Las Torres sostenne che fosse un progetto e non un errore cartografico. Fra’ Barzotten lo annotò nel taccuino delle lamentele, che ormai aveva più pagine di una cronaca reale.',
+            'L’acqua fresca del mugnaio si rivelò la prima cosa affidabile incontrata quel giorno. Fra’ Barzotten, incaricato di leggere i cartelli, indicò il sentiero della cappella e aggiunse una critica alla grafia. Mathieu suonò tre note d’assenso e ne dimenticò due prima di arrivare.'
+          ]
+        },
+        {
+          continuation: 'La campana suonò mezzogiorno, benché il sole fosse ancora basso. Fra’ Barzotten ne concluse che anche il tempo fosse diventato complice della decadenza. Don Abierto consultò l’orologio: mancavano molte ore alle diciotto e, con esse, al suo bagno quotidiano.',
+          incoming: [
+            'Il taccuino delle lamentele fu affidato al frate, che cominciò subito a distinguere le lamentele fondate da quelle «per principio». La Fata Influenciova ne ascoltò una sulla carta troppo sottile e gli regalò un foglio nuovo. Don Abierto capì che il malcontento poteva produrre anche risultati utili.',
+            'Fra’ Barzotten lesse i cartelli uno per uno e rispettò il silenzio al bivio, anche se la calligrafia gli procurava sofferenza. La Fata Influenciova lo premiò con una cartolina in bianco. «Finalmente un’immagine senza opinioni», disse il frate, e per tre minuti non protestò.'
+          ]
+        },
+        {
+          continuation: 'Le cartoline si mossero nella brezza come finestrelle su vite possibili: una mostrava Don Abierto in cima a una montagna, un’altra lo ritraeva seduto a una tavola senza briciole. Egli trovò la seconda più irreale della prima. Nessuno fu costretto a posare e la Fata accettò ogni rifiuto con grazia.',
+          incoming: [
+            'Salutata la Fata, la compagnia vide il suo padiglione inclinarsi ancora. David De Las Torres assicurò che la struttura era stata concepita per guardare il tramonto «da una prospettiva nuova». Il tramonto, non essendo tenuto a rispettare l’architettura, calò dietro l’edificio prima che questo finisse di pendere.',
+            'Il ritratto di Don Abierto lo rese alto e sottile, due qualità che l’artista attribuì alla luce. Il cavaliere conservò la cartolina come documento ufficiale e la Fata gli indicò una città di frontiera, dove un architetto del Papa prometteva un ponte sicuro da tre giorni.'
+          ]
+        },
+        {
+          continuation: 'David mostrò la pianta del ponte con la sicurezza di chi possiede sia una fortuna smisurata sia un secondo carro per trasportarla. Aveva ereditato denaro da una zia che non aveva mai visto un ponte, ma amava i ponti nei quadri. La parentela, osservò Don Abierto, produceva spesso risultati inattesi.',
+          incoming: [
+            'La passerella provvisoria cigolò sotto il peso del cavaliere, poi sotto quello di David, poi sotto quello di una capra che non era stata invitata alla prova. Resistette a tutti e tre. David ne dedusse che l’opera fosse pronta per una targa commemorativa; Don Abierto suggerì di aspettare almeno la sera.',
+            'Il guado fu più freddo del previsto e meno profondo di quanto avesse promesso il fiume. I pescatori indicarono una strada che evitava la passerella e le sue celebrazioni. David li seguì per curiosità, portando la pianta sotto il braccio come se potesse ancora servire.'
+          ]
+        },
+        {
+          continuation: 'Rivo raccontò che il passo era praticabile in estate e discutibile in tutte le altre stagioni. Don Abierto dichiarò che la primavera era vicina; Rivo rispose che mancavano ancora mesi. Una previsione così precisa convinse il pellegrino più di qualunque trattato di montagna.',
+          incoming: [
+            'Rivo assicurò la corda a una roccia stabile e guidò il gruppo lungo un pendio dove gli stivali potevano trovare appoggio. Don Abierto ringraziò il montanaro e ammise che il coraggio, quando ben legato, somigliava molto alla prudenza. Fra’ Barzotten annotò la frase per criticarla più tardi.',
+            'La scorciatoia finì su una cengia stretta, e la promessa di prudenza si rivelò troppo larga per starci sopra. Rivo afferrò il mantello del cavaliere, lo riportò sul sentiero e indicò la discesa sicura. «Tu pensa camminare, io pensa montagna», disse; Don Abierto non trovò obiezioni.'
+          ]
+        },
+        {
+          continuation: 'Gli abitanti del villaggio avevano lasciato una campanella sul sentiero per avvertire della presenza degli orsi. Don Abierto la suonò per controllare che funzionasse; funzionò benissimo, tanto che il gruppo ebbe il tempo di ripararsi dietro un tronco prima che l’orso si voltasse.',
+          incoming: [
+            'Dopo aver lasciato la mela, Don Abierto arretrò senza voltare le spalle. L’orso seguì il frutto lungo il pendio e trovò, con grande soddisfazione, un cespuglio di bacche. Il cavaliere decise che era il momento opportuno per riprendere la marcia e non si prese il merito dell’incontro.',
+            'Rivo depositò il pane lontano dal gruppo e fece cenno a tutti di tornare verso il villaggio. L’orso si avvicinò al cibo senza fretta; Don Abierto lo salutò da una distanza tale che il saluto avrebbe potuto essere rivolto anche a un albero. La prudenza fu registrata come vittoria.'
+          ]
+        },
+        {
+          continuation: 'Il postino, che aveva ricevuto l’invito per errore, sosteneva che il proprio nome fosse stato scritto sul retro. Nessuno riuscì a trovarlo. Fra’ Barzotten propose un’indagine; Don Abierto preferì finire il pane prima che si raffreddasse, perché anche le indagini richiedevano energia.',
+          incoming: [
+            'La nota gentile fu scritta in una calligrafia chiara e restituita al postino. Questi ringraziò Don Abierto come se gli avesse risparmiato un duello, due ricevimenti e una cena con dodici portate. Il cavaliere riprese la via con la coscienza leggera e lo stomaco meno leggero.',
+            'La strada pubblica portò la compagnia a una fiera, dove il nome di Don Abierto non figurava in nessuna lista e perciò non poteva essere omesso. Una banda suonava, i mercanti gridavano e Mathieu, finalmente sveglio, compose una marcia per il viaggio.'
+          ]
+        },
+        {
+          continuation: 'Peròs era capace di sollevare un carro senza farlo oscillare, ma non riusciva a tenere in tasca i dadi. Ogni volta che li sentiva rotolare, si voltava. Don Abierto pensò che una fortuna simile sarebbe stata utile per sollevare una casa; il gigante preferiva sollevare l’umore.',
+          incoming: [
+            'La strada dei mercanti attraversava ponti con assi numerate e locande che avevano una sedia per ogni viaggiatore. Don Abierto apprezzò soprattutto le sedie, perché le lunghe camminate gli piacevano molto e le soste ancora di più. Peròs li accompagnò fino al mercato, poi vide il tavolo da gioco.',
+            'La freccia storta condusse a un guado e poi a un secondo guado, che la mappa non aveva menzionato. Peròs aiutò il carro a passare e restò indietro quando i dadi lo richiamarono. Don Abierto si voltò una volta sola; il gigante gli fece un cenno, già seduto al tavolo.'
+          ]
+        },
+        {
+          continuation: 'Il registro conteneva il numero esatto di candele, ma non il luogo in cui fossero state messe. Il conte considerava quella lacuna un problema minore. Don Abierto, invece, immaginava candele che migravano di stanza in stanza, forse in cerca di un inventario più gentile.',
+          incoming: [
+            'La via dei mercanti portò il registro fino a una dogana, dove il conte Cesari pretendeva una ricevuta per ogni ceralacca. Don Abierto ottenne una firma, un timbro e un’altra commissione. La nobiltà chiamava «fiducia» il fatto di affidargli i documenti senza chiedergli se avesse spazio.',
+            'La scorciatoia del guado fece risparmiare un’ora e aggiunse al registro una macchia d’acqua. Il conte Cesari ne fu contrariato, ma il corriere che Don Abierto incontrò accettò di trasportare la scatola. Il registro rimase al cavaliere, che scoprì quanto può pesare un elenco di candele.'
+          ]
+        },
+        {
+          continuation: 'Il conte lodò la puntualità della compagnia senza sapere che erano arrivati in ritardo. Aveva un modo di fare complimenti che trasformava ogni errore in un incarico nuovo. Don Abierto prese la ricevuta e la piegò con cura: era il primo documento del viaggio che non contenesse istruzioni.',
+          incoming: [
+            'La ricevuta del conte attestava che il registro era stato affidato a Don Abierto e non al contrario. Il cavaliere la custodì come prova di innocenza preventiva. Il frate lesse il testo, approvò la punteggiatura e aggiunse che nessun nobile avrebbe mai firmato una frase tanto lunga.',
+            'Il corriere portò via la scatola di ceralacca, ma Cesari lasciò il registro al pellegrino «per una questione di rango». Don Abierto non vide il nesso; vide però che il carico era più leggero di una scatola e più pesante di una promessa.'
+          ]
+        },
+        {
+          continuation: 'Le custodi del bosco conoscevano ogni sentiero e ogni regola del ballo. Le loro unghie decorate scintillavano come piccole insegne, ma nessuna era un invito automatico: Don Abierto imparò che chiedere permesso era più rapido che dover chiedere scusa.',
+          incoming: [
+            'Dopo il ballo, le Ninfine Pelliccine regalarono al cavaliere un nastrino verde per ricordare il passo. Fra’ Barzotten domandò se poteva unirsi alla danza; una ninfa accettò, un’altra no, e il frate rispettò entrambe le risposte. Il gruppo lasciò il bosco seguendo una musica leggera.',
+            'La guida delle ninfe evitò una palude e una radura dove gli orsi venivano a dormire. Fra’ Barzotten ringraziò senza polemizzare, evento che le custodi annotarono come raro. Don Abierto arrivò al riparo asciutto fino alle ginocchia, risultato che giudicò notevole.'
+          ]
+        },
+        {
+          continuation: 'Il messaggio puzzava di pioggia e di inchiostro fresco. Betta spiegò che il resto era stato cancellato da una goccia, non da una cospirazione; Castelov, se fosse stato presente, avrebbe dissentito. Don Abierto ripiegò il foglio e decise di non fumare finché non avesse capito che cosa contenesse.',
+          incoming: [
+            'La parola “resina” condusse il gruppo da uno speziale, che esaminò la macchia con una lente e una pazienza infinita. Distinse il balsamo dall’incenso, ma non promise visioni. Don Abierto annotò il nome della bottega: sulla strada, anche una risposta prudente era una risposta.',
+            'Il disegno della pipa aveva una stella sul fornello e un fumo a forma di punto interrogativo. Mathieu lo copiò sul liuto e poi si addormentò sopra la matita. Don Abierto conservò l’originale, convinto che un’immagine tanto bizzarra meritasse una spiegazione.'
+          ]
+        },
+        {
+          continuation: 'La neve ricoprì le orme e il progetto di David, rendendo il ponte disegnato indistinguibile da una tovaglia piegata. Don Abierto riprese la pipa, ma non l’accese. Prima voleva ritrovare il sentiero; i misteri potevano aspettare, mentre il precipizio era già sul posto.',
+          incoming: [
+            'La cengia bassa era larga abbastanza perché Rivo camminasse davanti e Don Abierto dietro, senza che nessuno dei due dovesse fare finta di essere più snello. Il Panda Salvatore li accompagnò fino al riparo, poi scomparve dietro una curva. Restò sulla neve un’impronta rotonda e sorprendentemente ordinata.',
+            'La grotta offrì riparo dal vento e una pigna che nessuno seppe classificare. L’eco ripeté ogni frase del frate con mezzo secondo di ritardo, facendolo sembrare più polemico del solito. Fuori, il Panda Salvatore indicò la strada verso la luce e li attese finché furono al sicuro.'
+          ]
+        },
+        {
+          continuation: 'La pipa antica era avvolta in un panno e non somigliava a quelle dei fumatori della Mancha. La mirra, spiegò il foglio, non era un rimedio per la fame né una scorciatoia per la virtù. Don Abierto pensò comunque di chiedere allo speziale se potesse aiutare con la formazione.',
+          incoming: [
+            'Lo speziale esaminò la resina, ne pesò una briciola e consultò tre volumi. Confermò che si trattava di mirra, ma disse che le visioni sportive richiedevano prove. Don Abierto propose una partita di controllo; lo speziale rispose che prima avrebbero dovuto trovare una squadra disposta a perdere per la scienza.',
+            'Senza provare il fumo, Don Abierto proseguì verso Betlemme con il panno ben chiuso. Non voleva confondere la suggestione con una profezia. «Se prevederò una partita», disse, «almeno sarà perché ho studiato le squadre». Il Panda Salvatore annuì, o forse stava guardando una foglia.'
+          ]
+        },
+        {
+          continuation: 'Le mappe avevano angoli consumati e annotazioni in quattro grafie diverse. Nessuna indicava Betlemme come destinazione finale. Don Abierto ne dedusse che il viaggio era una prova di carattere; Rivo osservò che poteva anche essere una prova di lettura.',
+          incoming: [
+            'Dopo aver verificato la mirra con lo speziale, Don Abierto annotò quali rotte conducevano a un mercato affidabile e quali a un vicolo cieco. Lo speziale gli prestò una lente e lo avvertì che nessuna lente poteva raddrizzare una bussola. Il cavaliere partì con una certezza in più e due domande nuove.',
+            'La sostanza rimase chiusa nel panno, mentre il gruppo riprese la strada. Don Abierto non accese la pipa e si concentrò sulle indicazioni del sentiero. A ogni bivio confrontava la mappa con il paesaggio, un metodo poco poetico ma che aveva già salvato diversi stivali.'
+          ]
+        },
+        {
+          continuation: 'La carta selezionata portava il sigillo di un mercante che aveva attraversato quelle terre per vendere stoffe e comprare storie. Don Abierto diffidava delle storie comprate, ma si fidava delle distanze segnate a matita. Il conte Cesari, intanto, aveva fatto apporre il proprio stemma sui canali d’Olanda.',
+          incoming: [
+            'Scelsero la pianura ungherese e le rive del Nilo. La prima mappa segnava locande, mercati e una casa di compagnia dove le viandanti adulte gestivano gli affari senza bisogno di un cavaliere. La seconda disegnava il fiume e un caffè fumoso. Betta avvertì che erano rotte alternative, non promesse.',
+            'Presero la carta dei canali d’Olanda e della strada russa. Un sigillo indicava l’ufficio del conte Cesari; un altro, la dimora di Castelov, noto per le sue teorie sulle patate. Don Abierto piegò la mappa con cautela: non voleva che i due amici si incontrassero sulla stessa strada.'
+          ]
+        },
+        {
+          continuation: 'La scelta della rotta cambiò anche l’ordine delle provviste. Per le pianure servirono acqua e pane; per i canali, un mantello impermeabile; per il Nilo, una borraccia supplementare; per la Russia, pazienza in quantità non ancora inventata.',
+          incoming: [
+            'Seguirono la prima rotta della carta scelta: Ungheria, se avevano la mappa occidentale, oppure i canali d’Olanda se avevano quella settentrionale. La strada era battuta dai mercanti, ma i cartelli cambiavano lingua ogni poche leghe. Don Abierto imparò a riconoscere la parola “locanda” in tre alfabeti.',
+            'Puntarono alla seconda rotta: il Nilo o la Russia. Il sentiero si allungò, e Mathieu scrisse una canzone per ogni miglio, addormentandosi alla quarta strofa. Gaiette conservò il ritmo; Don Abierto conservò il fiato per camminare.'
+          ]
+        },
+        {
+          continuation: 'La neve diminuì e tra le nuvole comparve una stella. Don Abierto pensò a tutte le scelte che lo avevano condotto fin lì: alcune sagge, alcune umide, una con un drago disegnato nel tino. Il taccuino registrava ogni bivio, ma non giudicava nessuno.',
+          incoming: [
+            'La strada battuta li portò a una stazione di mercanti, dove poterono asciugare i mantelli e confrontare le mappe. Betta aveva lasciato un segno d’inchiostro accanto a Betlemme. Don Abierto seguì quel tratto senza improvvisare: dopo tante scorciatoie, una linea diritta pareva quasi una festa.',
+            'La scorciatoia portò a un valico basso, poi a un ponte stretto e infine a un cartello che indicava la direzione opposta. Don Abierto non si perse: «Sto solo facendo conoscenza con la strada», spiegò. Mathieu si svegliò giusto in tempo per suonare una marcia di recupero.'
+          ]
+        },
+        {
+          continuation: 'Le mura erano vicine, ma una porta laterale restava chiusa fino al tramonto. Lo speziale accettava viandanti solo dopo aver ascoltato la loro storia; Don Abierto si preparò a raccontarla senza gonfiare il numero dei chilometri, impresa che gli parve più difficile della salita.',
+          incoming: [
+            'La stella condusse il gruppo fino alla porta principale di Betlemme. La guardia riconobbe il sigillo del dispaccio e chiamò lo speziale. Don Abierto depose la pipa sul tavolo, raccontò la strada percorsa e aspettò la risposta senza chiedere che la profezia fosse certa.',
+            'La scorciatoia arrivò a un cortile chiuso. La bussola aveva puntato a una porta di servizio, ma dall’altra parte c’era un magazzino di olive. Don Abierto bussò; lo speziale aprì, ascoltò la storia e disse che almeno le olive erano arrivate a destinazione.'
+          ]
+        },
+        {
+          continuation: 'Prima di entrare, il pellegrino ripassò il proprio itinerario e gli diede un titolo provvisorio: “Il viaggio del signore che sapeva dove andare, salvo quando non lo sapeva”. Mathieu propose un ritornello; Gaiette gli ricordò che mancava ancora il finale.',
+          incoming: [
+            'La scelta della stella aveva condotto il pellegrino dal custode senza deviazioni. Don Abierto raccontò ogni incontro, compresa la capra che aveva collaudato il ponte. Lo speziale gli fece cenno di entrare: le prove, disse, erano sufficienti per aprire il cofanetto.',
+            'La scorciatoia aveva portato il cavaliere davanti al magazzino delle olive. Lo speziale riconobbe il sigillo sul panno e lo invitò dentro, ma volle sentire come fosse finito lì. Don Abierto raccontò la verità; per la prima volta, la via sbagliata risultò comunque utile.'
+          ]
+        }
+      ];
+
+      chapters.forEach(function (chapter, index) {
+        chapter.continuation = storyAdditions[index].continuation;
+        chapter.incoming = storyAdditions[index].incoming || null;
+      });
+
+      var routeStories = [
+        { place: 'Prato Bruciato, La Mancha · Spagna' },
+        {
+          place: 'Toledo · Castiglia, Spagna',
+          incoming: [
+            [
+              'La carta di famiglia condusse Don Abierto a Toledo lungo la strada di Talavera. Il viaggio richiese più soste di quante la mappa ammettesse: una per cambiare il cavallo, una per la birra e una perché il cavaliere aveva scambiato un cipresso per un segnale di confine.',
+              'Al portico di Toledo si presentarono Le Maitre Mathieu, trovatore francese piccolo e castano, con la riga in mezzo e un liuto, e la sua allieva adulta Gaiette, armata di sonaglio e pazienza. Mathieu ammise di aver seguito Don Abierto dalla Mancha, benché sostenesse che fosse una coincidenza. Chiese di unirsi al pellegrinaggio; il cavaliere non aveva ancora deciso se tenerlo vicino o mandarlo avanti.'
+            ],
+            [
+              'Seguendo la Stella del Mattino indicata da Betta, Don Abierto passò per Aranjuez e arrivò a Toledo dopo una deviazione tra orti e mulini. La strada delle stelle non era la più breve, ma almeno non pretendeva di essere una scorciatoia.',
+              'Sotto le mura, il cavaliere incontrò Le Maitre Mathieu e Gaiette: il trovatore francese, piccolo e castano, lo seguiva con un liuto e una devozione poco discreta; la sua allieva adulta lo accompagnava col sonaglio. Mathieu spiegò di averlo rintracciato dalla Mancha e chiese di proseguire con lui. Don Abierto doveva ancora decidere se accettare la compagnia a distanza o affidargli una mappa.'
+            ]
+          ]
+        },
+        {
+          place: 'Saragozza · Aragona, Spagna',
+          incoming: [
+            [
+              'A Saragozza arrivarono insieme, con Mathieu che rispettava il braccio di distanza e suonava soltanto quando Don Abierto glielo chiedeva. Sulla strada da Toledo avevano incontrato una compagnia di mulattieri diretta all’Ebro; il trovatore li aveva accompagnati con una ballata che raccontava il viaggio meglio della carta, sebbene sbagliasse il nome di due fiumi.',
+              'Nella piazza del Pilar li accolse Bibitos, oste pelato e grassoccio, giunto in città per comprare botti. Ammirava già le imprese di Don Abierto, benché il cavaliere avesse percorso la piazza senza inciampare una sola volta. Bibitos gli offrì una bevanda color rame e una mappa macchiata, entrambe presentate come strumenti di navigazione.'
+            ],
+            [
+              'La mappa in avanscoperta portò Mathieu a Saragozza prima di Don Abierto. Il trovatore si addormentò su una panca della piazza del Pilar, con il drago disegnato da Bibitos al posto del cuscino. Gaiette lo svegliò con il sonaglio e indicò la strada da Toledo lungo il corso dell’Ebro, senza perdere né il liuto né la pazienza.',
+              'Don Abierto arrivò all’osteria dal retro, guidato dalla porta che Mathieu aveva segnato sul foglio. Bibitos interpretò la scorciatoia come un’impresa eroica e gli versò la sua birra più scura. Dopo il pasto comune, il pellegrino chiese la latrina con la gravità di un ambasciatore; l’oste rispose offrendogli una mappa del quartiere.'
+            ]
+          ]
+        },
+        {
+          place: 'Barcellona · Catalogna, Spagna',
+          incoming: [
+            [
+              'La carta di Bibitos prometteva una strada diretta da Saragozza a Barcellona, ma disegnava un ponte, una torre e un drago tutti nello stesso punto. David De Las Torres, architetto del Papa, dichiarò che il disegno poteva essere il progetto di un ponte coperto. La compagnia seguì la via indicata; il drago, per fortuna, era soltanto il marchio di una locanda.',
+              'A Barcellona il mare apparve tra i tetti e Don Abierto lo salutò come un parente che non vedeva da anni. Si unì al gruppo anche Fra’ Barzotten, frate tedesco dai capelli rossi, che chiese di partecipare al pellegrinaggio e aveva già una critica pronta per la mappa. I mercanti indicarono la via di terra verso Tolosa; David stese il progetto del ponte sul tavolo e il vento lo piegò in due.'
+            ],
+            [
+              'Le indicazioni del mugnaio seguirono l’acqua fresca e poi la strada reale da Saragozza verso Barcellona. A metà percorso, un carrettiere confermò la rotta verso la costa catalana e raccontò che anche un architetto papale era in cammino verso la città.',
+              'A Barcellona Don Abierto riempì la borraccia e lasciò la mappa di Bibitos al mugnaio, perché un foglio così drammatico meritava un pubblico. In città incontrò Fra’ Barzotten, frate tedesco dai capelli rossi, che chiese di unirsi al gruppo; poco dopo li raggiunse David De Las Torres, architetto del Papa, col suo progetto di ponte. Betta indicò la strada di Tolosa attraverso un passo frequentato dai mercanti.'
+            ]
+          ]
+        },
+        {
+          place: 'Tolosa · Linguadoca, Francia',
+          incoming: [
+            [
+              'Da Barcellona a Tolosa il gruppo attraversò i Pirenei seguendo i cartelli che Fra’ Barzotten aveva letto senza commentarli. Nel taccuino delle lamentele annotava soltanto le buche davvero pericolose; la distinzione gli costò uno sforzo che definì «un cedimento morale, ma utile». David De Las Torres li raggiunse con il progetto del ponte sotto il braccio.',
+              'A Tolosa il frate riaprì il taccuino e trovò una pagina scritta da sé: «La carta non deve essere troppo sottile». La Fata Influenciova, che passava in città con le sue cartoline viventi, lesse la frase e gli donò un foglio nuovo. Don Abierto si concesse una sosta, ma fissò già la tappa seguente: Lione, verso est attraverso la Linguadoca e le strade dei mercanti.'
+            ],
+            [
+              'Le indicazioni dei cartelli portarono i pellegrini da Barcellona ai passi dei Pirenei e poi in Francia. Fra’ Barzotten tacque ai bivi, come promesso, benché una scritta storta gli provocasse un tremito al sopracciglio. David De Las Torres viaggiava con loro; giurava che il suo ponte fosse ancora in piedi, ma non ricordava in quale città.',
+              'A Tolosa incontrarono la Fata Influenciova, accompagnata da cartoline parlanti. Una raffigurava Don Abierto più alto e sottile; lui chiese di posare soltanto dopo aver ottenuto il consenso di tutti. La Fata accettò e gli indicò la strada per Lione, via di mercanti e ponti. Il ritratto fu riposto nello zaino accanto al taccuino del frate.'
+            ]
+          ]
+        },
+        {
+          place: 'Lione · Regno di Francia',
+          incoming: [
+            [
+              'Don Abierto lasciò Tolosa senza posare per il ritratto e attraversò la Francia con una cartolina bianca nella bisaccia. La Fata aveva scritto sul bordo: «Per le imprese che verranno». A Lione, David De Las Torres gli mostrò la pianta di un ponte sul Rodano: la città ne aveva già uno solido, ma l’architetto sosteneva che un secondo sarebbe stato più memorabile.',
+              'La compagnia fece una prova sulla passerella provvisoria. Resse Don Abierto, David e una capra entrata senza invito; David la dichiarò pronta per l’inaugurazione. Da Lione, la strada piegava verso Chambéry e i passi della Savoia. Don Abierto volle attendere il mattino prima di attraversare: perfino le capre, disse, meritavano un turno di riposo.'
+            ],
+            [
+              'Il ritratto di Don Abierto lo rese alto e sottile, qualità che l’artista attribuì alla luce di Tolosa. Il cavaliere conservò la cartolina e lasciò la città seguendo la via orientale dei mercanti attraverso la Linguadoca e la valle del Rodano verso Lione. David De Las Torres li raggiunse con il suo progetto di ponte, arrotolato così stretto da sembrare un bastone.',
+              'A Lione, i pescatori indicarono il guado sul Rodano e rifiutarono di salire sulla passerella di David. Il fiume arrivava al ginocchio e non richiedeva né trombe né colombe. Attraversato il corso d’acqua, Don Abierto prese la strada per Chambéry, risalendo i valichi verso la Savoia: di fronte avevano le Alpi, e la prudenza sembrava per una volta una buona compagna.'
+            ]
+          ]
+        },
+        {
+          place: 'Chambéry · Savoia, Francia',
+          incoming: [
+            [
+              'A Chambéry, porta della Savoia, Rivo li aspettava con una corda e una cartina dei passi. Per arrivare fin lì avevano seguito la via più bassa, passando per locande dove i viandanti lasciavano notizie sulla neve. Rivo spiegò che la traversata verso Torino era possibile, purché Don Abierto non confondesse una cresta con una scorciatoia.',
+              'Il gruppo prese il sentiero sicuro, assicurato alla corda. Il cavaliere ammise che il coraggio, quando ben annodato, somigliava alla prudenza. Fra’ Barzotten scrisse la frase sul taccuino e aggiunse un punto interrogativo. Dalla cresta videro la pianura piemontese; Torino era oltre il passo, ma prima serviva una notte al riparo.'
+            ],
+            [
+              'Per evitare il ponte di David, la compagnia aveva attraversato il Rodano al guado e raggiunto Chambéry da una strada secondaria. Gli abitanti sconsigliarono il passo alto; Don Abierto lo imboccò ugualmente, convinto che una lunga camminata fosse sempre una passeggiata ben organizzata.',
+              'La scorciatoia terminò su una cengia stretta. Rivo afferrò il mantello del cavaliere e lo ricondusse sul sentiero, senza perdere la calma né la presa. «Tu pensa camminare, io pensa montagna», disse. Da quella posizione videro il passo che scendeva verso Torino. Don Abierto promise di ascoltare la prossima indicazione; Rivo accettò senza chiedergli quando.'
+            ]
+          ]
+        },
+        {
+          place: 'Torino · Ducato di Savoia, Italia',
+          incoming: [
+            [
+              'La corda di Rivo guidò il gruppo fuori dai passi della Savoia e giù fino a Torino. In città, le campane segnavano l’ora e i mercanti vendevano lana, sale e notizie sui valichi. Ai margini di un bosco apparve un orso bruno, attirato dall’odore delle provviste.',
+              'Don Abierto amava gli orsi, soprattutto quando poteva ammirarli da una distanza rispettabile. Rivo fermò il gruppo e spiegò che non bisognava avvicinarsi. Il cavaliere cercò una mela e poi guardò il pane nello zaino: quale dei due lasciare sul sentiero spettava ancora a lui.'
+            ],
+            [
+              'La scorciatoia scelta da Don Abierto finì su una cengia; Rivo lo riportò sul sentiero e lo guidò giù fino a Torino. Il cavaliere promise di non confondere più una montagna con una passeggiata, almeno fino alla prossima montagna.',
+              'Ai margini della città un orso bruno si avvicinò al sacco delle provviste. Don Abierto lo ammirò da lontano, mentre Rivo raccomandava calma e distanza. Nello zaino c’erano una mela e del pane: il cavaliere doveva ancora decidere quale lasciare all’animale.'
+            ]
+          ]
+        },
+        {
+          place: 'Genova · Repubblica di Genova, Italia',
+          incoming: [
+            [
+              'L’orso annusò la mela, la lasciò rotolare tra le foglie e si allontanò senza interessarsi al mantello. Rivo accompagnò il gruppo lungo la strada da Torino a Genova; Don Abierto annotò l’incontro accanto alla sua teoria sulla bresaola e l’ananas.',
+              'A Genova un postino consegnò un invito di Don Diego de la Vega. Il nome di Don Abierto compariva sulla busta, ma non nella lista degli ospiti. Fra’ Barzotten propose un’indagine sulla calligrafia; il cavaliere lesse l’invito e non aveva ancora deciso se restituirlo o proseguire per la strada pubblica.'
+            ],
+            [
+              'Rivo posò il pane lontano dal gruppo e l’orso lo mangiò senza avvicinarsi ai viandanti. Mentre l’animale finiva il pasto, l’alpino ricondusse la compagnia al villaggio; all’alba ripresero la strada verso Genova. Don Abierto salutò l’orso da una distanza che avrebbe permesso di salutare anche un albero.',
+              'A Genova un postino consegnò un invito di Don Diego de la Vega. Il nome di Don Abierto compariva sulla busta, ma non nella lista degli ospiti. Mathieu propose una ballata sul caso, Gaiette gli ricordò che prima occorreva leggere il foglio, e il cavaliere non aveva ancora deciso che cosa fare.'
+            ]
+          ]
+        },
+        {
+          place: 'Venezia · Repubblica di Venezia, Italia',
+          incoming: [
+            [
+              'Don Abierto restituì l’invito con una nota cortese e rinunciò al ricevimento. Dal porto di Genova prese una nave mercantile che risalì la costa fino a Venezia; Mathieu compose una marcia per la traversata e si addormentò prima del ritornello.',
+              'Allo scarico dei bagagli li aiutò Peròs, un gigante greco buono come pane appena sfornato. Prima di sedersi a un tavolo da dadi, lasciò a Don Abierto una borsa con la carta per Trieste: la via dei mercanti era lunga ma frequentata, mentre una freccia storta indicava un guado più breve. Poi perse la propria borsa in una partita e decise di restare a giocare.'
+            ],
+            [
+              'Don Abierto seguì la strada pubblica fino a una fiera vicino a Genova, senza cercare di entrare al ricevimento. Lì incontrò Peròs, gigante greco che sollevò il carro impantanato e poi si sedette a giocare a dadi con i marinai.',
+              'La compagnia ripartì per Venezia; Peròs aiutò a caricare i bagagli e, prima di tornare ai dadi, lasciò a Don Abierto una borsa con la carta per Trieste. Indicò la via dei mercanti, lunga ma frequentata, e una freccia storta verso un guado più breve. Poi rimase alla fiera: il gigante era libero di scegliere la propria sfortuna.'
+            ]
+          ]
+        },
+        {
+          place: 'Trieste · Adriatico, Italia',
+          incoming: [
+            [
+              'Da Venezia la nave mercantile seguì la rotta frequentata lungo l’Adriatico e, con una sosta in ogni porto, raggiunse Trieste. Sul molo li attendeva il conte Cesari, biondo, riccio e bello in quella maniera che rendeva severi gli specchi.',
+              'Il conte affidò a Don Abierto un registro di candele da portare fino a Ragusa e gli chiese una risposta. Il cavaliere guardò il carico, poi la ricevuta ancora da scrivere: poteva accettare l’incarico oppure chiedere un corriere per dividerlo.'
+            ],
+            [
+              'La freccia storta indicò una scorciatoia da Venezia attraverso un guado basso; la deviazione fece perdere una giornata, ma portò infine Don Abierto a Trieste. Il conte Cesari, biondo, riccio e impeccabile, lo raggiunse sul molo con un registro di candele e una scatola di ceralacca.',
+              '«Il registro deve arrivare a Ragusa», ordinò il nobile. Don Abierto non aveva ancora scelto: guardò il carico e si domandò se fosse davvero necessario portarlo da solo. Il conte attese la risposta con la pazienza di chi non avrebbe dovuto sollevare la cassa.'
+            ]
+          ]
+        },
+        {
+          place: 'Ragusa (Dubrovnik) · Adriatico',
+          incoming: [
+            [
+              'Don Abierto portò il registro fino a Ragusa e lo consegnò al conte Cesari, che gli affidò in cambio una cassa da trasportare verso Corfù. Fra’ Barzotten controllò la ricevuta e criticò la punteggiatura; almeno, disse, quella non pesava quanto le candele.',
+              'Nel bosco vicino al porto apparvero le Ninfine Pelliccine, custodi adulte dei sentieri, con unghie decorate come miniature. Invitarono la compagnia a una danza oppure offrirono di guidarla fino alla nave. Fra’ Barzotten si schiarì la voce; Don Abierto attese che fossero loro a spiegare le due possibilità.'
+            ],
+            [
+              'Il corriere portò la scatola di ceralacca fino a Ragusa, mentre Don Abierto conservò il registro per ordine del conte Cesari. Il nobile proseguì per terra e lasciò al cavaliere una ricevuta lunga tre braccia, che Fra’ Barzotten piegò con cura prima di definirla un caso esemplare di burocrazia.',
+              'Nel bosco vicino al porto apparvero le Ninfine Pelliccine, custodi adulte dei sentieri, con unghie decorate come miniature. Invitarono la compagnia a una danza oppure offrirono di guidarla fino alla nave. Don Abierto ringraziò e attese che fossero loro a spiegare le due possibilità.'
+            ]
+          ]
+        },
+        {
+          place: 'Corfù · Isole Ionie, Grecia',
+          incoming: [
+            [
+              'Don Abierto accettò la danza e seguì il ritmo per una sola canzone; inciampò appena una volta. Alla fine Fra’ Barzotten ringraziò le custodi e la compagnia raggiunse la nave per Corfù. Mathieu provò a comporre un ritornello, ma Gaiette gli ricordò che il viaggio non era ancora finito.',
+              'A Corfù li aspettava Betta con un dispaccio macchiato dalla pioggia. La lettera parlava di una resina orientale e di una pipa, ma due indizi erano quasi illeggibili: una parola e un piccolo disegno. Don Abierto non accese la pipa di tabacco; doveva prima scegliere quale traccia seguire.'
+            ],
+            [
+              'Le Ninfine guidarono il gruppo attraverso il bosco fino al porto; Fra’ Barzotten seguì il sentiero senza insistere sulla danza e Don Abierto ringraziò le custodi per la via sicura. La nave per Corfù partì prima del tramonto.',
+              'Sull’isola li aspettava Betta con un dispaccio macchiato dalla pioggia. La lettera parlava di una resina orientale e di una pipa, ma due indizi erano quasi illeggibili: una parola e un piccolo disegno. Don Abierto non accese la pipa di tabacco; doveva ancora scegliere quale traccia seguire.'
+            ]
+          ]
+        },
+        {
+          place: 'Atene · Grecia',
+          incoming: [
+            [
+              'Seguendo la parola “resina” copiata da Betta, la compagnia salpò da Corfù e raggiunse Atene. Don Abierto cercò un mercante di spezie, ma prima di trovarlo la pioggia si trasformò in tormenta e il sentiero cedette sopra una gola.',
+              'Una radice si staccò sotto la mano del cavaliere. Allora apparve il Panda Salvatore, enorme, bianco e nero, e lo trasse in salvo con una zampa. Il panda indicò due ripari sicuri; Don Abierto, ancora fradicio e senza fiato, doveva scegliere quale raggiungere.'
+            ],
+            [
+              'Il disegno della pipa accanto alla stella spinse Don Abierto a seguire la rotta dipinta sul dispaccio; da Corfù raggiunse Atene senza sapere che cosa significasse. Una tormenta lo sorprese sul sentiero sopra la città, dove il terreno franò verso una gola.',
+              'La radice a cui si aggrappava cedette, ma un Panda Salvatore, enorme e bianco e nero, lo tirò in salvo con una zampa. La creatura indicò una cengia riparata e una grotta vicina; Don Abierto doveva ancora scegliere quale riparo seguire.'
+            ]
+          ]
+        },
+        {
+          place: 'Salonicco · Grecia',
+          incoming: [
+            [
+              'Don Abierto scelse la cengia indicata dal Panda Salvatore. Rivo controllò il passaggio e condusse la compagnia al riparo; all’alba lasciarono la gola e ripresero la via settentrionale verso Salonicco. Il panda scomparve tra la neve senza chiedere né ringraziamenti né documenti.',
+              'A Salonicco, Don Abierto asciugò il dispaccio di Betta e decifrò l’ultima riga: la resina era chiamata mirra e una nota a margine la nominava “Mirra Svapante”. Il messaggio accennava a visioni delle partite di Balonpiede, ma nessuno sapeva quanto fosse vero. Il cavaliere poteva cercare uno speziale oppure proseguire senza provare il fumo.'
+            ],
+            [
+              'Don Abierto scelse la grotta dopo aver controllato che fosse vuota. La compagnia vi si riparò finché la tormenta si calmò; all’alba il Panda Salvatore indicò il sentiero che scendeva alla strada per Salonicco. Nessuno seppe spiegare la visione, e il panda non compilò una relazione.',
+              'A Salonicco, Don Abierto asciugò il dispaccio di Betta e decifrò l’ultima riga: la resina era chiamata mirra e una nota a margine la nominava “Mirra Svapante”. Il messaggio accennava a visioni delle partite di Balonpiede, ma nessuno sapeva quanto fosse vero. Il cavaliere poteva cercare uno speziale oppure proseguire senza provare il fumo.'
+            ]
+          ]
+        },
+        {
+          place: 'Costantinopoli · Impero Ottomano, Europa',
+          incoming: [
+            [
+              'Da Salonicco la via imperiale portò Don Abierto a Costantinopoli, sul Bosforo. Seguì la scelta di verificare la sostanza e trovò uno speziale che riconobbe la mirra e lesse la nota sulla pipa: il fumo avrebbe potuto mostrare in anticipo gli esiti delle partite di Balonpiede. La glossa chiamava la sostanza “Mirra Svapante”.',
+              'Lo speziale avvertì che una profezia non era una certezza e sconsigliò di provarla senza prudenza. Don Abierto tenne la pipa spenta, attraversò il Corno d’Oro in battello e cercò la via per Betlemme. Un mercante gli mostrò quattro rotte possibili: Ungheria, Egitto, Olanda e Russia.'
+            ],
+            [
+              'Da Salonicco la via imperiale portò Don Abierto a Costantinopoli. Aveva scelto di non provare il fumo né di cercare conferme; il panno restò chiuso e il nome “Mirra Svapante” rimase una voce copiata sul dispaccio. Il cavaliere non voleva scambiare una promessa per una prova.',
+              'Per avvicinarsi a Betlemme chiese indicazioni a un mercante sul Bosforo. Questi gli mostrò quattro rotte secondarie: Ungheria, Egitto, Olanda e Russia. Don Abierto annotò le alternative, senza fumare la pipa né scegliere ancora una destinazione; il giorno seguente avrebbe deciso quale coppia di mappe conservare.'
+            ]
+          ]
+        },
+        {
+          place: 'Gallipoli · Tracia, Europa',
+          incoming: [
+            [
+              'La mappa con Ungheria e Nilo portò Don Abierto da Costantinopoli a Gallipoli, sul lato europeo dei Dardanelli. Dal porto avrebbe potuto proseguire verso Rodi, ma il mercante indicò due possibili deviazioni: Buda, dove le locande accoglievano i viandanti, oppure Alessandria, dove il fumo del narghilè velava le mappe.',
+              'La prima rotta era a nord-ovest, la seconda a sud; entrambe allontanavano dalla Palestina. Don Abierto segnò le due destinazioni nel taccuino e chiese una nave per Rodi, così da mantenere il pellegrinaggio principale. Se la bussola avesse fallito, almeno avrebbe saputo quale porto cercare. La Mirra Svapante restò sigillata nella bisaccia.'
+            ],
+            [
+              'La coppia di mappe dell’Olanda e della Russia seguì Don Abierto fino a Gallipoli, in Tracia, ancora in Europa. Una rotta portava ai canali di Amsterdam, dove il conte Cesari aveva un ufficio; l’altra alla casa del suo amico Castelov, a Mosca, famoso per le teorie sulle bussole.',
+              'Mathieu trovò il punto in cui i Dardanelli si aprivano verso il mare e compose una canzone intitolata “Non seguire tutte le frecce”. Don Abierto tenne le mappe, ma prenotò il passaggio per Rodi, tappa naturale verso Giaffa. Le deviazioni erano possibili, non ancora inevitabili; il cavaliere credeva di poter distinguere una rotta da una tentazione.'
+            ]
+          ]
+        },
+        {
+          place: 'Rodi · Mar Egeo',
+          incoming: [
+            [
+              [
+                'La mappa scelta segnava Buda, in Ungheria. Da Gallipoli la nave raggiunse Rodi, dove un mercante raccontò di una locanda e di una casa di compagnia gestita da donne adulte, rispettate e indipendenti. Don Abierto annotò il porto come possibile deviazione, poi domandò quale nave proseguisse per Giaffa. La risposta era: quella del mattino.',
+                'Rivo li aspettava sul molo per aiutarli con i bagagli. Il cavaliere guardò la carta ungherese e pensò alle strade di terra che riportavano verso nord. Se avesse seguito anche la bussola sbagliata, avrebbe potuto perdere la Palestina. Per ora scelse la nave levantina e lasciò la mappa piegata, senza cancellarla.'
+              ],
+              [
+                'La seconda rotta indicava Alessandria d’Egitto. A Rodi, un marinaio parlò di caffè affollati e narghilè alla menta sul porto egiziano. Don Abierto fu tentato dal profumo descritto, ma non confuse una sosta con una meta: dalla città insulare prese informazioni per la nave diretta a Giaffa.',
+                'La Mirra Svapante rimase nel suo panno e la pipa non venne accesa. Il cavaliere scrisse “Egitto: possibile deviazione” accanto al disegno del fumo. Rivo controllò le cime, Mathieu controllò il liuto e Gaiette controllò Mathieu. All’alba, la nave puntò a sud-est; la rotta per Betlemme era ancora aperta.'
+              ]
+            ],
+            [
+              [
+                'La prima mappa indicava Amsterdam e i canali d’Olanda. A Rodi, Don Abierto trovò una lettera del conte Cesari che prometteva un incarico ben pagato; la firma, però, non specificava quanto sarebbe durato. Il cavaliere ripiegò il foglio e chiese al capitano la rotta verso Giaffa, tenendo il lavoro del conte come alternativa poco desiderabile.',
+                'Il registro delle candele era ancora nello zaino e sembrava più pesante a ogni porto. Rivo suggerì di lasciarlo a terra; Don Abierto rispose che Cesari avrebbe inventato un’altra commissione. La nave levantina salpò con il registro, le mappe e una domanda: seguire il dovere imposto o la strada che portava alla Mirra.'
+              ],
+              [
+                'La mappa russa condusse i pensieri di Don Abierto fino a Mosca, dove Castelov lo avrebbe accolto con un infuso caldo e teorie sulle bussole. A Rodi, però, l’amico era soltanto un nome scritto sul margine. Il cavaliere lasciò la rotta russa piegata nella bisaccia e scelse il battello per Giaffa.',
+                'Il vento girò a nord e Mathieu sostenne che fosse un segno di Castelov; Gaiette gli ricordò che il vento non aveva mai firmato una lettera. Don Abierto rise, poi controllò la pipa e il dispaccio. La Terra Santa era vicina, ma una scorciatoia sbagliata poteva ancora trasformare l’ultima tappa in un lungo ritorno.'
+              ]
+            ]
+          ]
+        },
+        {
+          place: 'Giaffa · Levante',
+          incoming: [
+            [
+              'La stella sulla carta guidò la nave da Rodi a Giaffa, porto del Levante. Betta aveva segnato la costa con inchiostro blu e il capitano confermò la rotta senza chiedere una profezia. Don Abierto scese a terra, vide i mercanti caricare datteri e stoffe, e sentì che Betlemme era ormai raggiungibile con una giornata di cammino.',
+              'Fra’ Barzotten comprò acqua, Rivo controllò il sentiero e Mathieu si addormentò all’ombra di una vela. Il cavaliere aveva attraversato Spagna, Francia, Italia, Adriatico, Grecia e Bosforo; adesso, sulla costa asiatica, poteva scegliere la via segnata o inseguire la bussola inquieta. Dalla strada interna arrivò il richiamo di una carovana.'
+            ],
+            [
+              'La bussola tremante fece sbarcare Don Abierto a Giaffa da un approdo secondario. Il porto era quello giusto, ma la strada verso Betlemme passava per un mercato dove i mercanti vendevano anche mappe di destinazione incerta. Uno di loro indicò la via interna; un altro offrì un’imbarcazione per ripartire verso le rotte annotate a Gallipoli.',
+              'Il cavaliere non si era ancora perso: aveva soltanto complicato l’arrivo. Consegnò il registro al capitano, tenne la pipa e prese tempo per consultare le stelle. Oltre le mura, la strada di Betlemme saliva tra colline chiare. Don Abierto poteva seguirla oppure affidarsi ancora una volta alla bussola che aveva già sbagliato.'
+            ]
+          ]
+        },
+        {
+          place: 'Destinazione finale variabile',
+          finales: {
+            success: [
+              'Il dispaccio di Betta e la stella sulla carta permisero a Don Abierto di raddrizzare la rotta dopo l’ultimo bivio e di raggiungere Betlemme da Giaffa, tra colline di pietra e ulivi. Lo speziale riconobbe il sigillo sul panno e lo accompagnò in una stanza fresca, dove la pipa attendeva accanto a un’ampolla di mirra. Il pellegrino aveva attraversato la Mancha, la Francia, l’Italia, l’Adriatico, la Grecia e il Bosforo prima di arrivare alla meta.',
+              'Una boccata di Mirra Svapante gli mostrò le partite future di Balonpiede come figure in una miniatura. Non era una certezza, ma un indizio per la formazione di fantacalcio. Don Abierto tornò a Prato Bruciato, condivise la scoperta e promise di non confondere una previsione con una garanzia. Alle diciotto si lavò; poi brindò con una birra di Bibitos.'
+            ],
+            hungary: [
+              'La mappa portava a Buda, e la bussola confermò il nord quando avrebbe dovuto indicare la strada di Betlemme. Don Abierto si ritrovò in Ungheria, lontano dalla carovana e dalla Mirra Svapante. In una locanda incontrò donne adulte che gestivano una casa di compagnia; gli offrirono minestra e indicazioni, senza scambiare la sua confusione per un invito.',
+              'Il cavaliere ripartì con una coperta, una ricevuta e una nuova rotta verso sud. Aveva attraversato mezza Europa per poi seguire il foglio sbagliato proprio all’ultimo bivio. La formazione di fantacalcio restò da schierare; il viaggio, almeno, gli aveva dato una storia da raccontare senza gonfiare i chilometri.'
+            ],
+            egypt: [
+              'La rotta indicata dalla mappa condusse Don Abierto ad Alessandria d’Egitto invece che a Betlemme. In una locanda sul porto provò un narghilè alla menta; il fumo disegnò un cammello, una palla e una formazione di Balonpiede che pareva un’oca. Nessuna previsione, purtroppo, e nessuna Mirra Svapante.',
+              'Il padrone gli offrì acqua fresca e indicazioni per la strada del ritorno. Don Abierto ripiegò la bussola e ammise che una scorciatoia può allungare il viaggio. La Palestina era lontana, ma non irraggiungibile: avrebbe ricominciato il cammino dopo aver riposato e aver annotato la lezione nel taccuino.'
+            ],
+            netherlands: [
+              'La mappa d’Olanda e la bussola sbagliata riportarono Don Abierto sotto l’autorità del conte Cesari, ad Amsterdam. Il conte gli assegnò un incarico d’archivio per saldare il presunto costo delle carte: contare candele, ricontare candele e correggere l’inventario delle candele già contate.',
+              'Il pellegrino organizzò i registri in pile così ordinate che persino Cesari dovette riconoscere il risultato. Ottenne una ricevuta lunga tre braccia e la libertà di ripartire. Betlemme e la Mirra Svapante restavano a sud; la prossima volta Don Abierto avrebbe chiesto la durata dell’incarico prima di accettare il timbro.'
+            ],
+            russia: [
+              'La strada russa condusse Don Abierto a Mosca, alla casa del suo amico Castelov. L’amico lo accolse con un infuso caldo e una teoria: le bussole erano state inventate dai cartografi per nascondere la forma delle patate. Ne espose altre sette, tutte più elaborate della precedente, mentre la Mirra Svapante restava dall’altra parte del continente.',
+              'Don Abierto ascoltò, fece una passeggiata per schiarirsi le idee e scoprì che Castelov lo seguiva con una mappa capovolta. Betlemme era ormai lontana, ma il cavaliere conservava il gusto per le camminate e per i racconti comici. Scrisse una nuova storia sulle bussole e rimandò la ricerca della profezia al viaggio successivo.'
+            ]
+          }
+        }
+      ];
+
+      var routeDetails = [
+        null,
+        [
+          "Toledo sorgeva sopra una curva del Tago, che stringeva la città come un nastro d’argento. Dalle strade ripide si vedevano il ponte di San Martín e, più in alto, le mura dell’Alcázar; nelle botteghe gli artigiani intarsiavano l’acciaio con fili d’oro. Mathieu, piccolo e castano, portava i capelli divisi da una riga precisa e un liuto consumato: era un trovatore francese, incline ad addormentarsi appena finiva una canzone. Gaiette, sua allieva adulta, sapeva riportarlo alla veglia con il sonaglio e teneva d’occhio il sentiero. Don Abierto notò che il Tago scorreva nella direzione opposta a quella della sua mappa, ma considerò la cosa una questione di carattere del fiume.",
+          "La città si arrampicava su un promontorio, circondata dal Tago; le vie strette odoravano di ferro caldo, pane e cuoio. Sotto le mura, i fabbri di Toledo lavoravano spade d’acciaio e decoravano foderi con arabeschi, mentre sul ponte passavano muli diretti ai mercati di Castiglia. Mathieu si presentò come Le Maitre Mathieu, trovatore francese dai capelli castani divisi nel mezzo, piccolo di statura e grande nelle dichiarazioni. La sua allieva adulta Gaiette, pratica e attenta, aveva un sonaglio per svegliarlo quando la narcolessia lo coglieva. Lui confessò di seguire Don Abierto dalla Mancha, ma lo chiamò coincidenza. Il cavaliere si chiese se la coincidenza avesse anche un liuto."
+        ],
+        [
+          "L’Ebro attraversava Saragozza con la pazienza di un animale enorme; il vento cierzo sollevava polvere dalle strade e faceva sbattere le imposte. Attorno alla piazza si vendevano pane, corde e giare, mentre le torri di mattoni mudéjar svettavano sopra i tetti. Bibitos era pelato, grassoccio e orgoglioso della propria osteria: parlava delle sue bevande come di rimedi, benché nessun medico avesse mai confermato la tesi. Mathieu, stanco dalla strada, si assopì sulla panca; Gaiette gli sistemò il mantello e controllò la mappa. Don Abierto ringraziò l’oste, poi cercò la latrina con la fretta di chi ha appena condiviso un pasto. Bibitos interpretò la corsa come un’esercitazione militare e gli offrì una medaglia di stagno.",
+          "Saragozza era una città di passaggio e di scambi: l’Ebro portava barche cariche di grano, il ponte di pietra collegava le rive e il cierzo entrava nelle piazze senza chiedere permesso. I mattoni delle torri mudéjar erano rossi come la bevanda che Bibitos serviva ai viandanti. L’oste, pelato e rotondo, aveva una risata pronta e una stima smisurata per Don Abierto, benché il cavaliere non avesse ancora compiuto nulla di memorabile. Quando la compagnia si sedette a mangiare, Bibitos raccontò le storie dei mulattieri e indicò la strada verso la Catalogna. Gaiette ascoltò le indicazioni; Mathieu dormì con il liuto sulle ginocchia. Don Abierto si alzò per cercare la latrina e tornò con una pianta della città, consegnatagli dall’oste come se avesse conquistato una fortezza."
+        ],
+        [
+          "Barcellona si apriva sul Mediterraneo tra mura, campanili e il brulichio del porto. Nella Ribera si sentivano i calafati battere sulle navi, mentre le stoffe dei mercanti passavano di mano in mano nelle strade del Born. Fra’ Barzotten si presentò con capelli rossi, fronte stempiata e tonaca impolverata: frate tedesco di corporatura normale, polemico per abitudine e curioso delle mode per scelta. David De Las Torres, magro, castano riccio, con baffi e pizzetto, era architetto del Papa e parlava dei ponti come di creature destinate all’eternità. Il suo progetto si piegò al primo soffio marino. Il frate osservò che anche le cattedrali avevano bisogno di fondamenta; David annotò l’osservazione come se fosse un complimento.",
+          "Dalle mura di Barcellona si vedevano il porto, le vele mercantili e la collina di Montjuïc. Le campane della cattedrale si mescolavano alle grida dei venditori di pesce; dalle botteghe arrivava odore di lana tinta e legno salmastro. Fra’ Barzotten era un frate tedesco dai capelli rossi e dalla stempiatura evidente, di corporatura comune e opinioni sovrabbondanti: criticava la società, ma conosceva ogni nuova moda. David De Las Torres, architetto papale magro, riccio e fornito di baffi e pizzetto, assicurò che il suo ponte avrebbe resistito ai secoli. Lo disse mentre una folata piegava il disegno. Il gruppo lasciò la città seguendo la strada dei mercanti verso Tolosa, con il mare alle spalle e i Pirenei davanti."
+        ],
+        [
+          "Tolosa era costruita in gran parte con mattoni rosati, che al tramonto facevano sembrare calde perfino le ombre. Il gruppo passò vicino alla basilica di Saint-Sernin e al fiume Garonna, dove barcaioli trasportavano sacchi di grano e rotoli di panno. La Fata Influenciova viaggiava con una custodia di cartoline viventi: comparivano e si muovevano appena aperta, ma lei chiedeva sempre il permesso prima di mostrarle. Indossava un mantello chiaro e parlava con voce squillante, come una venditrice capace di fermare una piazza. Fra’ Barzotten scrutò le immagini con sospetto, poi ammise che una cartolina in cui il suo taccuino non si lamentava era un prodigio. David volle disegnare la basilica; il foglio finì nel fiume.",
+          "Il Garonna divideva Tolosa in due rive animate da barche, mercanti e lavandaie; sopra i tetti di mattoni rossi si alzavano le torri della basilica di Saint-Sernin. La città commerciava in panni e tinture, e le stoffe blu dei venditori coloravano le bancarelle. La Fata Influenciova mostrò le proprie cartoline viventi, immagini che si animavano come piccole scene dipinte: chiedeva il consenso prima di aprirle e accettò che Don Abierto guardasse soltanto da lontano. Fra’ Barzotten, rosso di capelli e già stempiato, si dichiarò immune alle tentazioni e poi chiese se esistesse una cartolina delle nuove mode di corte. Il trovatore Mathieu si addormentò durante la risposta. La strada per Lione proseguiva verso est, lungo i ponti e le tappe dei mercanti."
+        ],
+        [
+          "Lione sorgeva dove Rodano e Saona si avvicinavano, e le correnti trascinavano rami sotto i ponti di pietra. Nei vicoli coperti i commercianti custodivano stoffe e libri; alle fiere arrivavano mercanti da molte città d’Europa. David De Las Torres, magro architetto dai ricci castani e dal pizzetto, era diventato ricco grazie a un’eredità improvvisa e a un contratto papale. Con quel denaro finanziò una passerella provvisoria, convinto che avrebbe migliorato la sua reputazione. La struttura cedette dopo aver retto la capra, non gli uomini. David registrò la perdita con dignità e comprò un’altra pergamena. Don Abierto gli ricordò che il guado era ancora lì; l’architetto rispose che anche i guadi meritavano una pianta.",
+          "Nelle botteghe di Lione si stampavano libri e si vendevano stoffe portate dalle fiere; i due fiumi, Rodano e Saona, si incontravano poco più a sud. I portatori attraversavano i ponti carichi di balle, senza consultare progetti. David De Las Torres, magro, castano riccio e con baffi e pizzetto, era architetto del Papa e uomo di fortuna: ogni commissione gli portava denaro, ma le sue opere avevano una singolare tendenza a crollare. Dopo il guado volle misurare la corrente per un nuovo ponte. Fra’ Barzotten gli suggerì di misurare prima la solidità delle travi; David trascrisse il consiglio e lo attribuì a un’antica autorità. Chambéry attendeva oltre la valle, ai piedi dei passi savoiardi."
+        ],
+        [
+          "Chambéry era stretta tra colline e montagne; dal castello dei duchi di Savoia si controllavano le strade che salivano ai valichi. I tetti di lose brillavano dopo la pioggia e i carrettieri parlavano della neve come di un esattore imprevedibile. Rivo si presentò: abbronzato, forte e gentile, conosceva i sentieri meglio delle carte. Parlava con frasi semplici, non sempre corrette, ma nessuno sbagliava strada quando lo ascoltava. Portava una corda robusta, formaggio di montagna e un bastone segnato dalle traversate. Disse a Don Abierto che il passo era fattibile, purché il cavaliere distinguesse il sentiero dalla scorciatoia. Don Abierto promise di farlo; Rivo annodò la corda lo stesso.",
+          "La Savoia era un mosaico di valli, pascoli e sentieri di posta. A Chambéry, capitale dei duchi, i mercanti scaricavano sale, panni e forme di formaggio sotto le mura del castello; verso Torino, le Alpi chiudevano l’orizzonte. Rivo, uomo di montagna dalla pelle abbronzata e dalle braccia forti, si offrì di guidare la compagnia. Aveva modi gentili e un parlare sbrigativo: «Questo passo buono, ma non per fretta», disse, indicando la neve in alto. Gli abitanti sconsigliavano il valico più ripido, ma Don Abierto amava le lunghe camminate e giudicava ogni salita alla sua portata. Rivo preparò una corda prima ancora che il cavaliere scegliesse. La discesa avrebbe portato verso la pianura piemontese e Torino."
+        ],
+        [
+          "Torino si stendeva vicino al Po, attraversato da barche e ponti di legno; oltre le mura si vedevano campi e boschi di caccia. Nei mercati si scambiavano sale, lana e notizie sui passi alpini. L’orso bruno si avvicinò alle provviste attirato dall’odore del pane; Rivo ricordò a tutti di non correre né accarezzarlo. Don Abierto amava gli orsi e i panda, ma preferiva conoscerli da una distanza che consentisse una ritirata dignitosa. Aveva portato una mela, pane e un pezzo di bresaola: secondo la sua teoria, bresaola e ananas dimagrivano anche se mangiati insieme a una cena abbondante. L’alpino non confermò né smentì; indicò invece il sentiero per Genova.",
+          "Il Po scorreva lento ai margini di Torino e le strade della città ducale conducevano ai mercati, alle porte fortificate e ai boschi vicini. I venditori offrivano mele, pane scuro e formaggi delle valli, mentre i viaggiatori raccontavano del tempo sui passi. Ai margini del bosco un orso bruno annusò il sacco di Don Abierto. Rivo spiegò con calma che occorreva lasciargli spazio e non attirarne l’attenzione. Il cavaliere, appassionato di orsi e panda, obbedì, pur confessando che gli sarebbe piaciuto salutarlo. Nella bisaccia aveva una mela e pane; la bresaola era riservata alla sua dieta, che comprendeva anche ananas e una fiducia incrollabile nei risultati. Genova era ancora a sud, oltre gli Appennini."
+        ],
+        [
+          "Genova era un porto fitto di alberi maestri, corde e voci provenienti da ogni mare. Nei caruggi le case alte lasciavano passare strisce di luce; in cima alla costa la Lanterna segnalava l’ingresso alle navi. I mercanti discutevano di spezie, assicurazioni e debiti con la stessa serietà. Don Diego de la Vega, nobile noto per i ricevimenti, aveva lasciato un invito e una lista incompleta: il nome del cavaliere mancava, ma la busta era indirizzata a lui. Mathieu voleva farne una ballata, Gaiette gli ricordò che il foglio non era una dichiarazione di guerra. Don Abierto guardò le navi in partenza verso oriente e si domandò se un invito senza posto a tavola meritasse davvero una deviazione.",
+          "Tra i vicoli di Genova si passava dalle botteghe del porto alle case dei cambiavalute; ogni finestra pareva affacciarsi su una nave. La Lanterna, torre di guardia e faro, dominava il promontorio. Un fattorino spiegò che Don Diego de la Vega dava un ricevimento fuori città e aveva scritto il nome di Don Abierto sulla busta, non sull’elenco degli ospiti. Fra’ Barzotten interpretò la cosa come un’offesa alla nobiltà; Don Abierto la considerò un’occasione per una camminata. Rivo suggerì di non perdere tempo, mentre Mathieu si assopì prima di finire una rima. Dal porto salpavano mercantili per Venezia e per l’Adriatico: qualunque decisione avrebbe lasciato la costa ligure alle spalle."
+        ],
+        [
+          "Venezia si reggeva su isole e pali confitti nella laguna; le barche sostituivano i carri e il remo scandiva il traffico dei canali. Al mercato di Rialto arrivavano pesci, spezie e panni da ogni parte del mare. Peròs era un gigante greco dall’aspetto enorme e dal cuore mite, venuto a Venezia come marinaio e finito al tavolo dei dadi. Sollevò una cassa che quattro facchini non riuscivano a spostare, poi rischiò di perdere la propria borsa in una partita. Prima di restare a giocare, consegnò al gruppo una carta per Trieste. Don Abierto gli augurò fortuna; Gaiette consigliò al gigante di fermarsi prima che la fortuna finisse in credito.",
+          "La laguna veneziana rifletteva campanili, magazzini e vele; il Canal Grande era una strada d’acqua su cui passavano gondole e navi da carico. A Rialto i mercanti vendevano spezie, pesce e stoffe, mentre i facchini si scambiavano notizie sulle rotte dell’Adriatico. Peròs, greco gigantesco e buono, aiutò la compagnia a trasportare i bagagli; il suo unico difetto era il gioco d’azzardo, che lo tratteneva più delle amicizie. Don Abierto gli chiese se volesse unirsi al pellegrinaggio. Peròs sorrise, ma i dadi lo chiamarono dal tavolo. Lasciò una mappa per Trieste e tornò alla partita, convinto che la prossima mano avrebbe restituito tutto. La nave per l’Istria sarebbe salpata all’alba."
+        ],
+        [
+          "Trieste era un porto affacciato sull’Adriatico, con il Carso alle spalle e il vento di bora che scendeva dalle alture senza annuncio. Sulle banchine si caricavano sale, vino e legname; le barche dirette a sud si fermavano per rifornirsi. Il conte Cesari, biondo, riccio e bello, era un nobile di rango superiore a Don Abierto, e sapeva affidare compiti con un sorriso che non lasciava spazio al rifiuto. Il registro delle candele pareva semplice finché non fu aperto: riportava consegne, sigilli e una colonna da completare a Ragusa. Dal molo si vedevano i promontori del Carso, dove i pastori portavano le greggi al riparo dalle raffiche. Don Abierto guardò il vento che piegava i mantelli e chiese se il conte avesse anche un corriere. Cesari indicò il cavaliere.",
+          "Sopra Trieste il Carso era di pietra chiara e pascoli bassi; sotto, il porto accoglieva mercanti dell’Adriatico. La bora soffiava tra i magazzini, rovesciando cappelli e facendo discutere i marinai sul tempo della partenza. Il conte Cesari era biondo, riccio e di bell’aspetto, ma il suo rango superava quello di Don Abierto e le sue richieste non erano facili da rifiutare. Gli affidò un registro di candele destinato a Ragusa, completo di sigilli e istruzioni scritte in caratteri minuti. Fra’ Barzotten lesse ogni riga e trovò una virgola fuori posto; Cesari la chiamò dettaglio trascurabile. La compagnia doveva decidere come portare il carico lungo la costa dalmata."
+        ],
+        [
+          "Ragusa, oggi chiamata Dubrovnik, era protetta da mura possenti e governata da una repubblica di mercanti. Dalle torri si vedevano il porto, le navi e il mare aperto; nel palazzo della Dogana si contavano merci e dazi. Le Ninfine Pelliccine erano custodi adulte dei boschi vicini, celebri per le unghie lunghe e decorate con motivi di foglie e stelle. Parlavano con cortesia e proponevano danze o indicazioni, senza obbligare nessuno a seguirle. Fra’ Barzotten si aggiustò il cappuccio e dichiarò di voler osservare soltanto la calligrafia delle unghie; Gaiette gli fece notare che non c’era calligrafia. Dal porto partivano navi per le isole greche, e la rotta di Corfù era segnata sul registro.",
+          "Le mura di Ragusa correvano sopra il mare e racchiudevano vicoli di pietra, chiese e magazzini. Nella piazza della Loggia i mercanti discutevano di sale, cera e panni; dal porto si salpava verso le isole Ionie. Nel bosco incontrarono le Ninfine Pelliccine, adulte e autonome, riconoscibili dalle unghie ornate come pagine miniate. Erano guide del luogo e proposero di accompagnare i pellegrini al molo oppure di mostrare una danza tradizionale. Don Abierto ringraziò senza presumere che l’invito nascondesse altro; Fra’ Barzotten, invece, perse per un momento la sua consueta capacità di lamentarsi. Mathieu riposava sotto un ulivo e Gaiette gli tolse il liuto dalle ginocchia. La nave per Corfù avrebbe atteso fino al mattino."
+        ],
+        [
+          "Corfù era un’isola di uliveti e fortificazioni veneziane; dalle mura si sorvegliava il canale tra lo Ionio e l’Adriatico. Le barche portavano olio, pesce e notizie dalla Grecia. Betta aveva attraversato il porto con il suo dispaccio sotto il mantello, ma la pioggia aveva sciolto parte dell’inchiostro. Il messaggero, castano e segnato dall’età, era abituato a consegnare lettere difficili senza aggiungere interpretazioni. La pergamena parlava di una resina orientale e di una pipa, ma restavano leggibili solo una parola e un disegno. Don Abierto chiese se l’isola avesse uno speziale; Betta rispose che le tracce portavano a sud-est, verso Atene. L’alba trovò la compagnia già al molo.",
+          "Le mura della fortezza veneziana dominavano il porto di Corfù, mentre nell’entroterra gli ulivi salivano sui pendii. I mercanti caricavano anfore d’olio sulle navi dirette a Epiro e Grecia; il vento poteva cambiare in poche ore. Betta arrivò con un dispaccio rovinato dalla pioggia. Aveva capelli castani, il volto segnato da molti inverni e l’aria di chi non si sorprende più dei messaggi senza firma. Indicò due tracce quasi illeggibili: una parola riferita a una resina e il disegno di una pipa. Don Abierto non volle inventare il resto; chiese invece indicazioni per la rotta verso Atene. Fra’ Barzotten propose di asciugare il foglio vicino alla cucina, ma Gaiette gli impedì di avvicinarlo al fuoco."
+        ],
+        [
+          "Atene era una città di vicoli, botteghe e cortili, con l’Acropoli alta sopra le case. Il Partenone, ormai moschea, si distingueva tra le mura e i tetti; sul sentiero pioveva così forte che perfino le capre cercavano riparo. Il Panda Salvatore apparve tra gli alberi, bianco e nero come una figura uscita da un codice miniato. Non parlò: con una zampa salda trasse Don Abierto lontano dalla gola e indicò un riparo sicuro. Rivo controllò la roccia prima che gli altri lo raggiungessero. Ai piedi dell’Acropoli, i venditori avevano coperto le anfore e tirato le tende delle botteghe; l’acqua correva tra i ciottoli verso i cortili più bassi. Il cavaliere ringraziò il panda con un inchino, che gli fece scivolare il cappello sugli occhi. Quando rialzò lo sguardo, la creatura era già scomparsa tra la pioggia.",
+          "Sotto l’Acropoli di Atene si stendevano case basse, mercati e botteghe; il Partenone era stato trasformato in moschea e il richiamo del muezzin attraversava la città. Sui sentieri fuori dalle mura, la pioggia rendeva la pietra scivolosa e le gole pericolose. Il Panda Salvatore, enorme e silenzioso, salvò Don Abierto proprio quando la radice a cui si aggrappava si spezzò. Il suo mantello bianco e nero brillava tra gli alberi, e il gesto della zampa indicò due ripari. Rivo, la guida alpina, controllò il terreno e aiutò la compagnia a seguirlo. Don Abierto voleva ringraziare il panda e chiedergli come facesse a comparire sempre nel momento giusto; ma la visione svanì prima che potesse formulare la domanda."
+        ],
+        [
+          "Salonicco era un porto importante sulla via Egnatia, con mura antiche, mercati affollati e navi che salpavano per l’Egeo. La Torre Bianca sorvegliava il mare e le bancarelle offrivano fichi, olive e spezie. Don Abierto stese il dispaccio ad asciugare in una locanda: Betta aveva copiato con cura il nome della resina, mirra, e la nota insolita sulla Mirra Svapante. L’idea di vedere in anticipo gli incontri di Balonpiede gli parve meravigliosa e pericolosa in pari misura. Mathieu propose una canzone sulla profezia; Gaiette gli ricordò che non si compone una prova prima di averla verificata. Il cavaliere osservò la pipa, ancora spenta.",
+          "Le mura di Salonicco proteggevano un porto dove si incrociavano mercanti greci, veneziani e ottomani. La via Egnatia proseguiva verso ovest, mentre le navi collegavano la città alle isole e a Costantinopoli. Nelle taverne si parlava di olio, seta e notizie di guerra; nessuno sapeva molto della profezia scritta sul foglio di Betta. Don Abierto decifrò il nome della sostanza e comprese che si trattava di mirra, ma la glossa “Mirra Svapante” sembrava opera di una mano diversa. La promessa di prevedere le partite di Balonpiede poteva essere vera o un’esagerazione da mercante. Lo speziale indicò la strada per Costantinopoli, dove i commercianti orientali avrebbero potuto chiarire il mistero."
+        ],
+        [
+          "Costantinopoli si affacciava sul Bosforo, passaggio di navi tra il Mar Nero e il Mediterraneo. Le mura di Teodosio circondavano quartieri di artigiani e mercati; Santa Sofia, trasformata in moschea, dominava la città. Sul Corno d’Oro i battelli portavano persone e merci da una riva all’altra. Lo speziale chiuse la mirra in un panno, spiegando che il fumo non trasformava un presagio in certezza. Don Abierto ascoltò con rispetto: non voleva schierare una squadra sulla base di una nuvola. Un mercante mostrò quattro rotte, ciascuna tracciata con inchiostro diverso. La compagnia avrebbe seguito la strada per Gallipoli e poi il mare, mentre il cavaliere teneva la pipa spenta.",
+          "Il Bosforo era una strada d’acqua affollata di galee e barche da pesca; sulle due rive si alzavano palazzi, moschee e magazzini. Costantinopoli restava un ponte tra Europa e Asia, con il mercato delle spezie pieno di voci e odori. Don Abierto attraversò il Corno d’Oro in battello e chiese a un mercante come arrivare a Betlemme. Sul tavolo comparvero mappe per l’Ungheria, l’Egitto, l’Olanda e la Russia. Il viandante spiegò che erano deviazioni, non tappe obbligate. La Mirra Svapante rimase sigillata: il cavaliere preferiva non affidare la propria rotta a una visione. La prima nave lo avrebbe portato a Gallipoli, sul lato europeo dei Dardanelli."
+        ],
+        [
+          "Gallipoli controllava lo stretto dei Dardanelli, dove correnti e venti decidevano i tempi delle traversate. Le case di legno correvano dietro il porto e le sentinelle guardavano le navi dirette all’Egeo. Un mercante mostrò a Don Abierto mappe di Buda e del Nilo, itinerari che si allontanavano dalla Palestina ma promettevano locande e incontri inattesi. Il cavaliere conservò entrambe le possibilità senza abbandonare la rotta principale per Rodi. Mathieu scrisse una canzone sui venti contrari; Gaiette gli fece notare che il vento non aveva mai letto una mappa. La nave levantina attendeva al molo, pronta a navigare verso sud.",
+          "Lo stretto era abbastanza largo da sembrare un mare e abbastanza stretto da rendere ogni errore evidente. A Gallipoli, in Tracia, i marinai caricavano acqua, olive e sacchi di grano prima di attraversare i Dardanelli. Le mappe di Amsterdam e Mosca attiravano Don Abierto per ragioni opposte: una prometteva un incarico del conte Cesari, l’altra le teorie del suo amico Castelov. Rivo suggerì di tenere d’occhio le correnti; Fra’ Barzotten obiettò che anche i nobili e gli amici potevano essere correnti pericolose. Il cavaliere mise i fogli nella bisaccia e scelse la nave per Rodi. Dall’isola avrebbe potuto proseguire verso Giaffa senza perdere il filo del pellegrinaggio."
+        ],
+        [
+          [
+            "Rodi era un’isola fortificata, con mura, torri e il Palazzo del Gran Maestro a dominare la città. Nel porto, mercanti greci e levantini caricavano vino, fichi e stoffe sulle navi; un marinaio parlò di Buda e delle sue locande. Don Abierto ascoltò senza scambiare la curiosità per una decisione: la rotta per Giaffa restava aperta e la Palestina era ormai vicina. Rivo assicurò i bagagli, Mathieu cercò un’ombra e Gaiette controllò che il trovatore non si addormentasse sul molo. La mappa ungherese rimase piegata nella bisaccia, pronta a essere consultata solo se il cammino principale fosse fallito.",
+            "Dalle mura di Rodi si vedevano il porto e le vele in partenza per il Levante. Il Palazzo del Gran Maestro ricordava che l’isola era stata una fortezza dei Cavalieri di San Giovanni; le sue porte erano sorvegliate giorno e notte. Un mercante raccontò a Don Abierto di Buda, città sul Danubio dove viaggiatori smarriti trovavano riparo. Il cavaliere annotò l’informazione, ma non cambiò nave: prima avrebbe raggiunto Giaffa e Betlemme. La Mirra Svapante era ancora avvolta nel panno dello speziale. Rivo, pratico come sempre, controllò le cime e disse che l’alba sarebbe stata buona per salpare."
+          ],
+          [
+            "Rodi viveva di scambi tra il mondo greco e quello levantino; dal porto partivano navi cariche di olio, fichi secchi e ceramiche. Le mura medievali proteggevano le case di pietra e il Palazzo del Gran Maestro. Un marinaio descrisse Alessandria, i suoi mercati di spezie e i narghilè fumati nelle locande sul porto. Don Abierto ammise che il profumo lo incuriosiva, ma la curiosità non bastava a cancellare Betlemme dalla carta. Mathieu si offrì di accompagnarlo ovunque; Gaiette ricordò che la nave per Giaffa sarebbe partita al mattino. Il cavaliere scrisse Egitto come possibile deviazione e lasciò la pipa spenta.",
+            "La città di Rodi era protetta da una cinta di mura e da torri affacciate sull’Egeo. Nelle strade si parlavano lingue diverse e i mercanti caricavano sulle galee spezie provenienti da Alessandria. La descrizione del narghilè alla menta tentò Don Abierto, che amava provare bevande e fumi, ma la Mirra Svapante aveva uno scopo più importante: raggiungere Betlemme e scoprire se la profezia sul Balonpiede fosse vera. Al mercato, un venditore di mappe gli mostrò la rotta delle navi levantine e gli raccomandò di controllare il vento prima di salpare. Il cavaliere non accese nulla. Rivo preparò la partenza e indicò la direzione di Giaffa, oltre il mare. L’isola si fece piccola alle loro spalle."
+          ]
+        ],
+        [
+          "Giaffa era un porto antico, stretto tra il mare e le colline della Palestina. Barche da pesca e navi mercantili scaricavano datteri, olio, corde e tessuti; tra i vicoli di pietra i venditori indicavano la strada interna. Don Abierto vide gli ulivi sui pendii e le carovane dirette verso Gerusalemme e Betlemme. Betta aveva segnato il percorso sul dispaccio, ma il vento aveva cancellato un tratto d’inchiostro. Rivo controllò il sentiero, Fra’ Barzotten si lamentò della polvere e Gaiette svegliò Mathieu, che si era addormentato appoggiato a una botte. La meta era a una giornata di cammino, se nessuno avesse seguito un’altra freccia.",
+          "Il porto di Giaffa odorava di salsedine, legno bagnato e spezie. Le mura proteggevano la città e le strade salivano verso gli altopiani, tra oliveti e villaggi di pietra. Don Abierto era arrivato dall’Egeo dopo aver attraversato Spagna, Francia, Italia, Adriatico, Grecia e Bosforo; la costa di Betlemme appariva finalmente vicina. Un mercante offrì una guida per la via interna, mentre un capitano proponeva di tornare in mare seguendo vecchie mappe. Il cavaliere aprì il taccuino e confrontò le stelle con il dispaccio di Betta. La strada corretta era davanti a lui, ma la bussola oscillava ancora."
+        ],
+        null
+      ];
+
+      var finaleDetails = {
+        success: [
+          "Betlemme era un intreccio di vicoli chiari e cortili, circondato da colline terrazzate e ulivi. Alla basilica della Natività si incontravano pellegrini, mercanti e pastori; nelle botteghe si vendevano candele, panni e piccoli oggetti d’osso intagliato. Don Abierto ringraziò Betta per il dispaccio e Rivo per averlo guidato sui passi, poi ripose la pipa con cura. Tornò alla Nobile Casa di Prato Bruciato con una storia da raccontare, la prudenza di consultare gli amici prima di schierare il Balonpiede e un taccuino pieno di deviazioni che avrebbe omesso dal racconto."
+        ],
+        hungary: [
+          "Buda sorgeva sul Danubio, con mura, torri e il castello che dominava le strade del regno ungherese. Le barche portavano grano e sale, mentre il mercato vendeva panni e pesce affumicato. Le donne della casa di compagnia, adulte e indipendenti, gli indicarono una strada per tornare verso sud e gli offrirono una scodella di minestra prima della partenza. Don Abierto ringraziò senza inventare promesse: Betlemme era lontana, ma il Danubio gli insegnò che una rotta si può correggere chiedendo indicazioni a chi conosce la riva."
+        ],
+        egypt: [
+          "Alessandria era un porto affollato di galee e mercanti; nelle strade si mescolavano greco, arabo e italiano, mentre le spezie riempivano le botteghe. Del grande Faro restavano racconti e pietre, ma i marinai conoscevano ancora bene l’ingresso alla rada. Don Abierto riposò, bevve acqua fresca e annotò la lezione del narghilè: il fumo può disegnare una squadra buffa, non necessariamente rivelare il futuro. La Palestina restava raggiungibile seguendo la costa e chiedendo la rotta a un capitano meno incline alle scorciatoie."
+        ],
+        netherlands: [
+          "Amsterdam era sorta attorno all’Amstel, tra canali, banchine di legno e magazzini dove si conservavano grano, pesce e panni. Le gru di legno scaricavano le barche mentre i mercanti trattavano nelle piazze. Don Abierto lasciò l’ufficio del conte con una ricevuta lunga tre braccia e una nuova regola: leggere ogni incarico prima di accettarlo, comprese le righe scritte in fondo. Betlemme e la Mirra Svapante restavano a sud; il cavaliere si rimise in cammino appena Cesari distolse lo sguardo dal registro."
+        ],
+        russia: [
+          "La Moscova attraversava una città di case di legno, mercati e chiese; attorno al Cremlino si vendevano pellicce, cera e panni portati da lontano. Castelov era amico di Don Abierto da una fiera di mercanti e collezionava spiegazioni complottiste con la stessa cura con cui altri raccoglievano monete. Sosteneva che cartografi, mugnai e perfino orsi avessero stretto un patto per far sbagliare le mappe. Don Abierto annotò le teorie senza crederle tutte e domandò la strada per Betlemme; Castelov indicò il margine del foglio, poi si accorse di averlo girato. La meta era lontana, ma il pellegrino conservava il gusto per le camminate e i racconti comici."
+        ]
+      };
+
+      chapters.forEach(function (chapter, index) {
+        chapter.place = routeStories[index].place;
+        chapter.incoming = routeStories[index].incoming || null;
+        chapter.finales = routeStories[index].finales || null;
+        chapter.routeDetails = routeDetails[index] || null;
+        chapter.finaleDetails = index === 19 ? finaleDetails : null;
+      });
+
+      var endings = {
+        success: {
+          title: 'Finale lieto — La Mirra Svapante',
+        },
+        hungary: {
+          title: 'Finale smarrito — La locanda delle luci ungheresi',
+        },
+        egypt: {
+          title: 'Finale smarrito — La nuvola sul Nilo',
+        },
+        netherlands: {
+          title: 'Finale smarrito — Il registro infinito del conte',
+        },
+        russia: {
+          title: 'Finale smarrito — Le teorie di Castelov',
+        }
+      };
+
+      var state = loadState();
+      var page = document.getElementById('book-page');
+      var list = document.getElementById('chapter-list');
+      var progress = document.getElementById('progress');
+
+      function loadState() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+          return {
+            current: Number.isInteger(saved.current) ? Math.max(0, Math.min(19, saved.current)) : 0,
+            choices: saved.choices && typeof saved.choices === 'object' ? saved.choices : {}
+          };
+        } catch (error) {
+          console.error('Impossibile leggere i progressi salvati.', error);
+          return { current: 0, choices: {} };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.error('Impossibile salvare i progressi.', error);
+          progress.textContent = 'Salvataggio non disponibile in questo browser.';
+        }
+      }
+
+      function dateIsOpen(day) {
+        var now = new Date();
+        if (now.getMonth() < 10) return true;
+        if (now.getMonth() === 10) return false;
+        return now.getDate() >= day;
+      }
+
+      function isReachable(index) {
+        for (var i = 0; i < index; i++) {
+          if (state.choices[i] !== 0 && state.choices[i] !== 1) return false;
+        }
+        return true;
+      }
+
+      function isOpen(index) {
+        return dateIsOpen(chapters[index].day) && isReachable(index);
+      }
+
+      function chapterLabel(index) {
+        var label = 'Tappa ' + (index + 1);
+        if (index > 0) {
+          var branch = state.choices[index - 1];
+          if (branch === 0 || branch === 1) label += branch === 0 ? 'a' : 'b';
+        }
+        return label;
+      }
+
+      function placeForChapter(index) {
+        if (index !== 19) return chapters[index].place;
+        var endingPlaces = {
+          success: 'Betlemme · Palestina',
+          hungary: 'Buda · Regno d’Ungheria',
+          egypt: 'Alessandria · Egitto',
+          netherlands: 'Amsterdam · Paesi Bassi',
+          russia: 'Mosca · Russia'
+        };
+        return endingPlaces[endingKey()];
+      }
+
+      function latestReached() {
+        var n = 0;
+        while (n < chapters.length - 1 && (state.choices[n] === 0 || state.choices[n] === 1)) n++;
+        return n;
+      }
+
+      function routeText(chapter, index) {
+        if (index === 0) return null;
+        if (index === 19) {
+          var finalKey = endingKey();
+          return chapter.finales[finalKey].concat(chapter.finaleDetails[finalKey]);
+        }
+        if (!chapter.incoming) return null;
+        if (index === 17) {
+          var mapChoice = state.choices[15];
+          var destinationChoice = state.choices[16];
+          if ((mapChoice !== 0 && mapChoice !== 1) || (destinationChoice !== 0 && destinationChoice !== 1)) return null;
+          return chapter.incoming[mapChoice][destinationChoice].concat([chapter.routeDetails[mapChoice][destinationChoice]]);
+        }
+        var branch = state.choices[index - 1];
+        return branch === 0 || branch === 1
+          ? chapter.incoming[branch].concat([chapter.routeDetails[branch]])
+          : null;
+      }
+
+      function storyParagraphs(paragraphs, className) {
+        if (!paragraphs) return '';
+        return paragraphs.map(function (paragraph, index) {
+          var classAttribute = className && index === 0 ? ' class="' + className + '"' : '';
+          return '<p' + classAttribute + '>' + paragraph + '</p>';
+        }).join('');
+      }
+
+      function optionsForChapter(index) {
+        if (index !== 16) return chapters[index].options;
+        return state.choices[15] === 0
+          ? ['A — La pianura d’Ungheria.', 'B — Le rive del Nilo.']
+          : ['A — I canali d’Olanda.', 'B — La strada russa.'];
+      }
+
+      function endingKey() {
+        var decision = state.choices[18];
+        if (decision !== 1 || state.choices[17] !== 1) return 'success';
+        var a = state.choices[15] || 0;
+        var b = state.choices[16] || 0;
+        return a === 0 ? (b === 0 ? 'hungary' : 'egypt') : (b === 0 ? 'netherlands' : 'russia');
+      }
+
+      function endingIntro() {
+        var id = endingKey();
+        if (id === 'success') return endings.success;
+        return endings[id];
+      }
+
+      function svgEscape(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char];
+        });
+      }
+
+      function illustration(scene, title) {
+        var motifs = {
+          seal: '<path d="M398 67l12 12-12 12-12-12z" fill="#a33b2d"/><path d="M396 76h4v8h-4z" fill="#e7c36f"/>',
+          boots: '<path d="M386 69h12v22h-12zM406 69h12v22h-12z" fill="#704a34"/><path d="M381 87h18v7h-18zM401 87h18v7h-18z" fill="#46332b"/>',
+          tavern: '<path d="M389 70h23v25h-23z" fill="#b57732"/><path d="M412 75h7v13h-7" fill="none" stroke="#60452e" stroke-width="4"/><path d="M391 76h19v5h-19z" fill="#f3df9f"/>',
+          friar: '<path d="M393 66l-16 29h32z" fill="#394633"/><circle cx="393" cy="68" r="7" fill="#d2a278"/><path d="M377 97h32" stroke="#8f382e" stroke-width="3"/>',
+          fairy: '<path d="M383 76q-17-15-9 5 7 11 15-2M403 76q17-15 9 5-7 11-15-2" fill="#e1c96e" stroke="#876b39" stroke-width="2"/><circle cx="393" cy="78" r="6" fill="#a14a44"/>',
+          tower: '<path d="M378 95V74l15-11 15 11v21z" fill="#b7a16d"/><path d="M385 78h5v8h-5zM397 78h5v8h-5zM390 87h7v8h-7z" fill="#4a5740"/>',
+          mountain: '<path d="M367 97l22-37 18 37z" fill="#879077"/><path d="M380 75l9-15 8 15-7-3z" fill="#f6ebce"/><path d="M401 98l18-29 17 29z" fill="#9c8b65"/>',
+          bear: '<circle cx="393" cy="80" r="15" fill="#684633"/><circle cx="381" cy="68" r="6" fill="#684633"/><circle cx="405" cy="68" r="6" fill="#684633"/><ellipse cx="393" cy="84" rx="8" ry="6" fill="#d1ad79"/><circle cx="389" cy="78" r="1.5"/><circle cx="397" cy="78" r="1.5"/>',
+          invitation: '<path d="M376 69h34v27h-34z" fill="#f0dfa9" stroke="#845e32" stroke-width="2"/><path d="M377 71l16 13 16-13" fill="none" stroke="#9a4637" stroke-width="2"/><circle cx="393" cy="84" r="4" fill="#a33b2d"/>',
+          giant: '<circle cx="394" cy="73" r="13" fill="#d0a878"/><path d="M376 96q3-19 18-19t18 19z" fill="#53664b"/><circle cx="386" cy="61" r="5" fill="#d0a878"/><circle cx="402" cy="61" r="5" fill="#d0a878"/>',
+          count: '<path d="M382 69q11-11 22 0l-2 7h-18z" fill="#d5aa45"/><circle cx="393" cy="76" r="9" fill="#d4aa7f"/><path d="M377 98q3-17 16-17t16 17z" fill="#833c31"/>',
+          nymphs: '<path d="M377 91q-5-17 9-23 8 7 0 18M408 91q5-17-9-23-8 7 0 18" fill="#66835b"/><path d="M388 83l5 4 5-4v12h-10z" fill="#d9bc69"/><path d="M385 73l-6-4m28 4 6-4" stroke="#ad513d" stroke-width="2"/>',
+          letter: '<path d="M377 70h33v25h-33z" fill="#f2dfa7" stroke="#755933" stroke-width="2"/><path d="M380 76h27M380 82h20M380 88h23" stroke="#a44c3a" stroke-width="2"/>',
+          panda: '<circle cx="393" cy="79" r="18" fill="#f4eee0"/><circle cx="381" cy="65" r="7" fill="#30352f"/><circle cx="405" cy="65" r="7" fill="#30352f"/><ellipse cx="385" cy="77" rx="5" ry="7" fill="#30352f"/><ellipse cx="401" cy="77" rx="5" ry="7" fill="#30352f"/><ellipse cx="393" cy="86" rx="7" ry="5" fill="#54463a"/><circle cx="393" cy="84" r="1.5" fill="#171a17"/>',
+          pipe: '<path d="M377 79h27q10 0 10 8t-9 8h-6v-8h5q2 0 2-2t-3-2h-26z" fill="#805333"/><path d="M394 77q-8-10 2-15-3 7 4 9-5 3-2 7" fill="none" stroke="#879281" stroke-width="3"/>',
+          ruins: '<path d="M377 96V77q16-22 32 0v19z" fill="#b6a270"/><path d="M384 96V80q9-13 18 0v16z" fill="#65725a"/><path d="M377 76h32" stroke="#8d513b" stroke-width="3"/>',
+          compass: '<circle cx="393" cy="80" r="20" fill="#e6d5a5" stroke="#855e34" stroke-width="3"/><path d="M393 63l5 18-5-4-5 4z" fill="#a13f32"/><path d="M393 82l-5 15 5-4 5 4z" fill="#4d6247"/>',
+          star: '<path d="M393 59l5 14 15 1-12 9 4 15-12-9-12 9 4-15-12-9 15-1z" fill="#d6b45e" stroke="#855e34" stroke-width="2"/>',
+          bethlehem: '<path d="M369 97V77h19V65h18v32z" fill="#bc9b61"/><path d="M373 82h6v8h-6zM391 70h6v8h-6zM402 83h6v9h-6z" fill="#55634b"/><path d="M393 55l4 10-4-2-4 2z" fill="#bf5640"/>',
+          ending: '<path d="M373 94q20-36 40 0" fill="none" stroke="#66805b" stroke-width="6"/><path d="M382 91h23v7h-23z" fill="#805333"/><path d="M389 86q-5-9 3-14-2 7 4 8-4 3-2 6" fill="none" stroke="#879281" stroke-width="3"/><circle cx="393" cy="66" r="5" fill="#d2a94f"/>'
+        };
+        var motif = motifs[scene] || motifs.seal;
+        return '<figure class="illustration"><svg viewBox="0 0 520 230" role="img" aria-label="' + svgEscape(title) + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="520" height="230" fill="#e9dfbf"/><path d="M0 166q90-33 170 0t170 0 180 0v64H0z" fill="#b5ac80"/>' +
+          '<path d="M0 188q100-26 200 1t180-2 140 0v43H0z" fill="#7e8a65"/><path d="M0 206q90-13 190 1t180-1 150 0v24H0z" fill="#d2bd86"/>' +
+          '<path d="M25 25h470v180H25z" fill="none" stroke="#896e3b" stroke-width="2"/><path d="M31 31h458v168H31z" fill="none" stroke="#bd9b50" stroke-width="1"/>' +
+          '<g fill="#b18b43"><circle cx="25" cy="25" r="4"/><circle cx="495" cy="25" r="4"/><circle cx="25" cy="205" r="4"/><circle cx="495" cy="205" r="4"/></g>' +
+          '<path d="M57 170q22-18 46 0" fill="none" stroke="#667754" stroke-width="4"/><path d="M65 166l-7-9m17 10 2-12m14 14 8-10" stroke="#667754" stroke-width="3"/>' +
+          '<g aria-hidden="true"><path d="M153 181q5-38 31-39 27 1 31 39l7 13h-81z" fill="#914337" stroke="#4b392c" stroke-width="3"/><circle cx="184" cy="128" r="18" fill="#d2a77e" stroke="#4b392c" stroke-width="3"/><path d="M166 126q1-19 18-19 16 0 18 19" fill="#d2a77e" stroke="#5d4834" stroke-width="3"/><path d="M173 132h4m13 0h4" stroke="#362e25" stroke-width="2"/><path d="M179 140q5 4 10 0" fill="none" stroke="#7d3e32" stroke-width="2"/><path d="M160 192l-12 8m62-8 12 8" stroke="#46372c" stroke-width="7" stroke-linecap="round"/><path d="M171 153l-15 19m42-19 17 16" stroke="#d2a77e" stroke-width="8" stroke-linecap="round"/><path d="M148 201h22m41 0h20" stroke="#3b332a" stroke-width="6" stroke-linecap="round"/></g>' +
+          '<path d="M228 184q38-19 65 0" fill="none" stroke="#8a6035" stroke-width="3"/><path d="M239 182l8-5m30 7 8-5" stroke="#8a6035" stroke-width="2"/>' +
+          '<g>' + motif + '</g><path d="M438 178q9-17 18 0m-9-15v22m-8-12h16" fill="none" stroke="#627550" stroke-width="2"/>' +
+          '<path d="M51 53h38" stroke="#aa8a49" stroke-width="1"/><circle cx="70" cy="53" r="4" fill="#b14537"/><path d="M432 53h38" stroke="#aa8a49" stroke-width="1"/><circle cx="451" cy="53" r="4" fill="#b14537"/>' +
+          '</svg></figure>';
+      }
+
+      function selectedEnding() {
+        var closing = state.choices[19];
+        if (closing === 0 || closing === 1) return chapters[19].variants[closing];
+        return '';
+      }
+
+      function renderIndex() {
+        list.textContent = '';
+        chapters.forEach(function (chapter, index) {
+          var button = document.createElement('button');
+          var open = isOpen(index);
+          button.className = 'chapter-link';
+          button.type = 'button';
+          button.disabled = !open;
+          button.setAttribute('aria-current', state.current === index ? 'page' : 'false');
+          button.innerHTML = '<span class="chapter-top"><span><span class="chapter-date">' + (chapter.day === 25 ? '25 dic' : chapter.day + ' dic') + '</span><span class="chapter-code"> · ' + chapterLabel(index) + '</span></span><span class="seal">' + (open ? '✦' : '·') + '</span></span><span class="chapter-name">' + chapter.title + '</span><span class="chapter-destination">' + placeForChapter(index) + '</span>';
+          button.setAttribute('aria-label', open ? 'Apri ' + chapterLabel(index) + ': ' + chapter.title : chapterLabel(index) + ', non ancora disponibile');
+          button.addEventListener('click', function () {
+            state.current = index;
+            saveState();
+            render();
+          });
+          list.appendChild(button);
+        });
+      }
+
+      function renderPage() {
+        if (!isOpen(state.current)) {
+          var now = new Date();
+          var nextDate = chapters[state.current].day;
+          var message = now.getMonth() === 11 && now.getDate() < nextDate
+            ? 'Questa pagina è sigillata fino al ' + nextDate + ' dicembre, secondo la data locale del tuo dispositivo.'
+            : 'Per aprire questa tappa, scegli prima il bivio della pagina precedente.';
+          page.innerHTML = '<div class="page-content"><div class="locked"><span class="lock-mark">✧</span><strong>Pagina ancora sigillata</strong><br>' + message + '</div></div>';
+          return;
+        }
+        var chapter = chapters[state.current];
+        var branch = routeText(chapter, state.current);
+        var story = state.current === 0
+          ? storyParagraphs(chapter.paragraphs) + '<p>' + chapter.continuation + '</p>'
+          : storyParagraphs(branch, 'branch-prose');
+        var ending = state.current === 19;
+        if (ending) story += '<div class="ending"><h3>' + endingIntro().title + '</h3>' + (selectedEnding() ? '<p>' + selectedEnding() + '</p>' : '') + '</div>';
+        var choices;
+        if (ending) {
+          choices = '<section class="choice-box" aria-labelledby="choice-title"><h3 id="choice-title">L’ultima annotazione</h3><p class="choice-prompt">' + chapter.prompt + '</p><div class="choices">' + optionsForChapter(state.current).map(function (option, i) {
+            return '<button class="choice" type="button" data-choice="' + i + '" aria-pressed="' + (state.choices[19] === i) + '"><span class="choice-mark">Finale · ' + (i === 0 ? 'sigillo d’oro' : 'sigillo verde') + '</span>' + option + '</button>';
+          }).join('') + '</div></section>';
+        } else {
+          choices = '<section class="choice-box" aria-labelledby="choice-title"><h3 id="choice-title">Il bivio</h3><p class="choice-prompt">' + chapter.prompt + '</p><div class="choices">' + optionsForChapter(state.current).map(function (option, i) {
+            return '<button class="choice" type="button" data-choice="' + i + '" aria-pressed="' + (state.choices[state.current] === i) + '"><span class="choice-mark">Sentiero ' + (i === 0 ? 'della quercia' : 'del merlo') + '</span>' + option + '</button>';
+          }).join('') + '</div></section>';
+        }
+        var previous = state.current > 0 ? '<button class="button secondary" type="button" data-nav="prev">← Tappa precedente</button>' : '<span></span>';
+        var next = state.current < chapters.length - 1
+          ? '<button class="button" type="button" data-nav="next" ' + (state.choices[state.current] === 0 || state.choices[state.current] === 1 ? '' : 'disabled') + '>Prosegui →</button>'
+          : '<span></span>';
+        page.innerHTML = '<div class="page-content">' +
+          '<div class="chapter-kicker">' + chapterLabel(state.current) + ' · ' + chapter.day + ' dicembre</div>' +
+          '<p class="chapter-place">' + placeForChapter(state.current) + '</p>' +
+          '<h2>' + chapter.title + '</h2><div class="ornament">✦ ❧ ✦</div>' +
+          '<div class="story">' + story + '</div>' +
+          illustration(chapter.scene, 'Illustrazione miniata: ' + chapter.title) +
+          '<p class="caption">Miniatura originale del pellegrinaggio · ' + chapterLabel(state.current) + ' di 20</p>' +
+          choices +
+          '<div class="navigation">' + previous + next + '</div></div>';
+        Array.prototype.forEach.call(page.querySelectorAll('[data-choice]'), function (button) {
+          button.addEventListener('click', function () {
+            var choice = Number(button.getAttribute('data-choice'));
+            if (state.current === 19 && state.choices[19] === choice) return;
+            if (state.choices[state.current] !== choice) {
+              state.choices[state.current] = choice;
+              for (var later = state.current + 1; later < chapters.length; later++) delete state.choices[later];
+            }
+            saveState();
+            render();
+          });
+        });
+        Array.prototype.forEach.call(page.querySelectorAll('[data-nav]'), function (button) {
+          button.addEventListener('click', function () {
+            if (button.getAttribute('data-nav') === 'prev') state.current--;
+            else if (state.current < 19 && (state.choices[state.current] === 0 || state.choices[state.current] === 1)) state.current++;
+            saveState();
+            render();
+          });
+        });
+      }
+
+      function printBook() {
+        var last = latestReached();
+        var pages = [];
+        for (var i = 0; i <= last; i++) {
+          if (!isOpen(i)) break;
+          var chapter = chapters[i];
+          var branch = routeText(chapter, i);
+          var text = i === 0
+            ? storyParagraphs(chapter.paragraphs) + '<p>' + chapter.continuation + '</p>'
+            : storyParagraphs(branch, 'branch-prose');
+          if (i === 19) text += '<div class="ending"><h3>' + endingIntro().title + '</h3>' + (selectedEnding() ? '<p>' + selectedEnding() + '</p>' : '') + '</div>';
+          var chosen = state.choices[i];
+          if (chosen === 0 || chosen === 1) text += '<p class="branch-note"><strong>Scelta:</strong> ' + optionsForChapter(i)[chosen] + '</p>';
+          pages.push('<section class="page print-page"><div class="page-content">' +
+            '<div class="chapter-kicker">' + chapterLabel(i) + ' · ' + chapter.day + ' dicembre</div><p class="chapter-place">' + placeForChapter(i) + '</p><h2>' + chapter.title + '</h2><div class="ornament">✦ ❧ ✦</div>' +
+            '<div class="story">' + text + '</div>' + illustration(chapter.scene, 'Illustrazione miniata: ' + chapter.title) +
+            '<p class="caption">Miniatura originale del pellegrinaggio</p></div></section>');
+        }
+        var old = document.getElementById('print-pages');
+        if (old) old.remove();
+        var printRoot = document.createElement('div');
+        printRoot.id = 'print-pages';
+        printRoot.innerHTML = pages.join('');
+        document.body.appendChild(printRoot);
+        document.body.classList.add('printing');
+        window.print();
+        window.setTimeout(function () {
+          printRoot.remove();
+          document.body.classList.remove('printing');
+        }, 1000);
+      }
+
+      function render() {
+        renderIndex();
+        renderPage();
+        var reached = latestReached() + 1;
+        progress.textContent = 'Tappe esplorate: ' + Math.min(reached, chapters.length) + ' / 20 · Scelte salvate su questo dispositivo';
+      }
+
+      document.getElementById('print').addEventListener('click', printBook);
+      document.getElementById('reset').addEventListener('click', function () {
+        if (!window.confirm('Vuoi cancellare tutte le scelte e ricominciare il pellegrinaggio?')) return;
+        state = { current: 0, choices: {} };
+        saveState();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

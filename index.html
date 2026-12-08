@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#263a2d">
-  <title>DON ABIERTO E IL PELLEGRINAGGIO DELL'AVVIENTO</title>
+  <title>DON ABIERTO — E IL PELLEGRINAGGIO DELL'AVVIENTO</title>
   <style>
     :root {
       color-scheme: light;
@@ -50,12 +50,21 @@
     .masthead h1 {
       max-width: 1000px;
       margin: 8px auto 5px;
-      font-size: clamp(1.35rem, 3.8vw, 2.45rem);
+      font-size: clamp(2.4rem, 8vw, 5rem);
       line-height: 1.15;
-      letter-spacing: .045em;
+      letter-spacing: .06em;
       font-variant: small-caps;
     }
-    .masthead p { max-width: 900px; margin: 8px auto 0; color: #e7d8ad; font-style: italic; line-height: 1.55; }
+    .masthead .subtitle {
+      max-width: 1100px;
+      margin: 0 auto;
+      color: #f0dfb1;
+      font-size: clamp(1.05rem, 3vw, 1.9rem);
+      font-variant: small-caps;
+      letter-spacing: .08em;
+      line-height: 1.3;
+    }
+    .masthead .tagline { max-width: 900px; margin: 10px auto 0; color: #e7d8ad; font-style: italic; line-height: 1.55; }
     .shell { width: min(1120px, calc(100% - 28px)); margin: 24px auto 48px; }
     .toolbar {
       display: flex;
@@ -187,14 +196,33 @@
       text-align: left;
     }
     .illustration {
-      max-width: 690px;
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 3 / 2;
       margin: 22px auto 10px;
+      overflow: hidden;
       border: 1px solid #b9a36f;
       background: #e8ddb9;
       box-shadow: 0 4px 12px rgba(46,39,25,.12);
     }
-    .illustration svg { display: block; width: 100%; height: auto; }
+    .illustration svg, .illustration img { display: block; width: 100%; height: 100%; }
+    .illustration img { object-fit: cover; }
     .caption { margin: 7px 0 23px; color: var(--muted); text-align: center; font-size: .9rem; font-style: italic; }
+    .developer-tools {
+      margin: -4px 0 16px;
+      padding: 14px;
+      border: 1px solid var(--gold);
+      background: rgba(251,243,223,.94);
+      box-shadow: 0 4px 14px rgba(48,39,23,.08);
+    }
+    .developer-tools[hidden] { display: none; }
+    .developer-tools h2 { margin: 0 0 6px; color: var(--green); font-size: 1.08rem; font-variant: small-caps; }
+    .developer-note { margin: 0 0 12px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .developer-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .developer-controls label { display: grid; gap: 6px; color: var(--ink); font-size: .9rem; }
+    .developer-controls input { max-width: 100%; font: inherit; }
+    .developer-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .developer-status { min-height: 1.4em; margin: 8px 0 0; color: #5b6547; font-size: .88rem; }
     .choice-box {
       max-width: 760px;
       margin: 24px auto 0;
@@ -214,9 +242,12 @@
       line-height: 1.4;
       cursor: pointer;
     }
-    .choice:hover { border-color: var(--red); background: #f7ebd0; }
+    .choice:hover:not(:disabled) { border-color: var(--red); background: #f7ebd0; }
     .choice[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 2px var(--green); background: #e5e9d8; }
+    .choice:disabled { cursor: not-allowed; opacity: .8; }
     .choice .choice-mark { display: block; margin-bottom: 3px; color: var(--red); font-size: .78rem; font-variant: small-caps; }
+    .choice-locked { margin: 12px 0 0; color: #5b6547; font-size: .9rem; text-align: center; }
+    .index-empty { margin: 8px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
     .ending {
       margin: 18px auto;
       padding: 16px;
@@ -252,34 +283,40 @@
       .page { min-height: 0; padding: 28px 20px; }
       .story { font-size: 1.02rem; }
       .choices { grid-template-columns: 1fr; }
+      .developer-controls { grid-template-columns: 1fr; }
     }
     @media print {
       @page { size: A4; margin: 14mm; }
       :root { background: white; }
       body { background: white; }
-      .masthead { padding: 12px; color: var(--ink); background: white; border-bottom: 2px solid var(--gold); }
+      .masthead { padding: 8px; color: var(--ink); background: white; border-bottom: 2px solid var(--gold); }
+      .masthead::before, .masthead::after { display: none; }
+      .masthead h1 { margin: 0 auto 2px; font-size: 24pt; line-height: 1.05; }
+      .masthead .subtitle { font-size: 12pt; letter-spacing: .04em; line-height: 1.1; }
+      .masthead .tagline { margin-top: 3px; font-size: 9pt; line-height: 1.2; }
       .masthead p { color: var(--ink); }
       .shell { width: 100%; margin: 0; }
-      .toolbar, .index, .choice-box, .navigation, .footer-note { display: none !important; }
+      .toolbar, .developer-tools, .index, .choice-box, .navigation, .footer-note { display: none !important; }
       .book-layout { display: block; }
       #book-page { display: none !important; }
-      .page { min-height: 0; padding: 12mm 10mm; border: 0; box-shadow: none; break-after: page; background: var(--paper-light); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .page { min-height: 0; padding: 8mm 10mm; border: 0; box-shadow: none; break-after: page; background: var(--paper-light); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .page::before { inset: 4px; }
       .page-content { display: none; }
       .print-page { display: block; }
       .print-page .page-content { display: block; }
       .print-page:last-child { break-after: auto; }
       .print-page .story { font-size: 11pt; line-height: 1.55; }
-      .print-page .illustration { max-width: 150mm; }
+      .print-page .illustration { max-width: 100%; }
       .print-page:last-child .story { font-size: 10pt; line-height: 1.25; }
-      .print-page:last-child .illustration { max-width: 125mm; }
+      .print-page:last-child .illustration { max-width: 100%; }
     }
   </style>
 </head>
 <body>
   <header class="masthead">
-    <h1>Don Abierto e il pellegrinaggio dell'Avviento</h1>
-    <p>Venti tappe dalla Mancha spagnola a Betlemme, attraversando Castiglia, Aragona, Francia, Italia, Adriatico, Grecia e Levante. Ogni tappa si apre secondo la data del calendario locale.</p>
+    <h1>DON ABIERTO</h1>
+    <p class="subtitle">E IL PELLEGRINAGGIO DELL'AVVIENTO</p>
+    <p class="tagline">Venti tappe dalla Mancha spagnola a Betlemme con l'eroe più omerico dei nostri tempi!</p>
   </header>
 
   <main class="shell">
@@ -287,9 +324,27 @@
       <div id="progress" class="progress" aria-live="polite"></div>
       <div class="toolbar-actions">
         <button id="print" class="button secondary" type="button">Esporta in PDF</button>
+        <button id="profile-toggle" class="button secondary" type="button" aria-pressed="false" hidden>Profilo programmatore</button>
         <button id="reset" class="button secondary" type="button">Ricomincia il libro</button>
       </div>
     </div>
+    <section id="developer-tools" class="developer-tools" aria-labelledby="developer-title" hidden>
+      <h2 id="developer-title">Strumenti del profilo programmatore</h2>
+      <p class="developer-note">Tutte le tappe e i bivi sono esplorabili. Carica una miniatura per la tappa e il ramo attualmente visualizzati; ogni versione può avere la sua immagine, salvata solo in questo browser.</p>
+      <div class="developer-controls">
+        <label for="banner-image">Immagine di sfondo del banner
+          <input id="banner-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        </label>
+        <label for="vignette-image"><span id="vignette-image-label">Immagine della vignetta per la tappa visualizzata</span>
+          <input id="vignette-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        </label>
+      </div>
+      <div class="developer-actions">
+        <button id="clear-current-vignette" class="button secondary" type="button">Ripristina vignetta di questa tappa</button>
+        <button id="clear-images" class="button secondary" type="button">Ripristina tutte le immagini originali</button>
+      </div>
+      <p id="developer-status" class="developer-status" role="status" aria-live="polite"></p>
+    </section>
     <div class="book-layout">
       <nav class="index" aria-label="Indice delle tappe">
         <h2>Indice del pellegrinaggio</h2>
@@ -305,6 +360,8 @@
       'use strict';
 
       var STORE_KEY = 'don-abierto-avviento-v1';
+      var PROFILE_KEY = 'don-abierto-profile-v1';
+      var ASSETS_KEY = 'don-abierto-developer-assets-v1';
       var chapters = [
         {
           day: 8, title: 'Il sigillo che non sapeva tacere', scene: 'seal',
@@ -1087,6 +1144,23 @@
       var page = document.getElementById('book-page');
       var list = document.getElementById('chapter-list');
       var progress = document.getElementById('progress');
+      var profileToggle = document.getElementById('profile-toggle');
+      var developerTools = document.getElementById('developer-tools');
+      var developerStatus = document.getElementById('developer-status');
+      var canUseDeveloperMode = isLocalDevelopment();
+      var developerMode = canUseDeveloperMode && loadDeveloperMode();
+      var developerAssets = loadDeveloperAssets();
+
+      profileToggle.hidden = !canUseDeveloperMode;
+
+      applyDeveloperAssets();
+
+      function isLocalDevelopment() {
+        return window.location.protocol === 'file:' ||
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1' ||
+          window.location.hostname === '::1';
+      }
 
       function loadState() {
         try {
@@ -1110,6 +1184,79 @@
         }
       }
 
+      function loadDeveloperMode() {
+        try {
+          return localStorage.getItem(PROFILE_KEY) === 'programmer';
+        } catch (error) {
+          console.error('Impossibile leggere il profilo programmatore.', error);
+          developerStatus.textContent = 'Impossibile caricare il profilo programmatore da questo browser.';
+          return false;
+        }
+      }
+
+      function isStoredImage(value) {
+        return typeof value === 'string' &&
+          value.length <= 2000000 &&
+          /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value);
+      }
+
+      function loadDeveloperAssets() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(ASSETS_KEY) || '{}');
+          var vignettes = {};
+          if (saved.vignettes && typeof saved.vignettes === 'object') {
+            Object.keys(saved.vignettes).forEach(function (key) {
+              if (/^[0-9]+(?:-(?:[01]|success|hungary|egypt|netherlands|russia|none))*$/.test(key) && isStoredImage(saved.vignettes[key])) {
+                vignettes[key] = saved.vignettes[key];
+              }
+            });
+          }
+          return {
+            banner: isStoredImage(saved.banner) ? saved.banner : '',
+            legacyVignette: isStoredImage(saved.legacyVignette)
+              ? saved.legacyVignette
+              : (isStoredImage(saved.vignette) ? saved.vignette : ''),
+            vignettes: vignettes
+          };
+        } catch (error) {
+          console.error('Impossibile leggere le immagini personalizzate.', error);
+          developerStatus.textContent = 'Impossibile caricare le immagini personalizzate da questo browser.';
+          return { banner: '', legacyVignette: '', vignettes: {} };
+        }
+      }
+
+      function saveDeveloperAssets(nextAssets) {
+        var serialized = JSON.stringify(nextAssets);
+        if (serialized.length > 1900000) {
+          developerStatus.textContent = 'Spazio immagini esaurito: riduci o rimuovi alcune vignette prima di aggiungerne altre.';
+          return false;
+        }
+        try {
+          localStorage.setItem(ASSETS_KEY, serialized);
+        } catch (error) {
+          console.error('Impossibile salvare le immagini personalizzate.', error);
+          developerStatus.textContent = 'Impossibile salvare l’immagine: lo spazio del browser potrebbe essere esaurito.';
+          return false;
+        }
+        developerAssets = nextAssets;
+        applyDeveloperAssets();
+        renderPage();
+        return true;
+      }
+
+      function applyDeveloperAssets() {
+        var banner = document.querySelector('.masthead');
+        if (developerAssets.banner) {
+          banner.style.backgroundImage = 'linear-gradient(rgba(38,58,45,.58), rgba(38,58,45,.58)), url("' + developerAssets.banner + '")';
+          banner.style.backgroundSize = 'cover';
+          banner.style.backgroundPosition = 'center';
+        } else {
+          banner.style.removeProperty('background-image');
+          banner.style.removeProperty('background-size');
+          banner.style.removeProperty('background-position');
+        }
+      }
+
       function dateIsOpen(day) {
         var now = new Date();
         if (now.getMonth() < 10) return true;
@@ -1118,6 +1265,7 @@
       }
 
       function isReachable(index) {
+        if (developerMode) return true;
         for (var i = 0; i < index; i++) {
           if (state.choices[i] !== 0 && state.choices[i] !== 1) return false;
         }
@@ -1125,7 +1273,32 @@
       }
 
       function isOpen(index) {
-        return dateIsOpen(chapters[index].day) && isReachable(index);
+        return developerMode || (dateIsOpen(chapters[index].day) && isReachable(index));
+      }
+
+      function hasChoice(index) {
+        return state.choices[index] === 0 || state.choices[index] === 1;
+      }
+
+      function hasAnyChoice() {
+        for (var index = 0; index < chapters.length; index++) {
+          if (hasChoice(index)) return true;
+        }
+        return false;
+      }
+
+      function prepareDeveloperChapter(index) {
+        if (!developerMode) return;
+        var routeInvalidated = false;
+        for (var prior = 0; prior < index; prior++) {
+          if (!hasChoice(prior)) {
+            if (!routeInvalidated) {
+              for (var later = prior + 1; later < chapters.length; later++) delete state.choices[later];
+              routeInvalidated = true;
+            }
+            state.choices[prior] = 0;
+          }
+        }
       }
 
       function chapterLabel(index) {
@@ -1135,6 +1308,32 @@
           if (branch === 0 || branch === 1) label += branch === 0 ? 'a' : 'b';
         }
         return label;
+      }
+
+      function illustrationKey(index) {
+        if (index === 0) return '0';
+        if (index === 17) return '17-' + state.choices[15] + '-' + state.choices[16];
+        if (index === 19) return '19-' + endingKey() + '-' + (hasChoice(19) ? state.choices[19] : 'none');
+        return index + '-' + state.choices[index - 1];
+      }
+
+      function illustrationLabel(index) {
+        if (index === 17) {
+          return chapterLabel(index) + ' · percorso ' +
+            (state.choices[15] === 0 ? 'A' : 'B') + (state.choices[16] === 0 ? 'A' : 'B');
+        }
+        if (index === 19) {
+          var endingNames = {
+            success: 'Betlemme',
+            hungary: 'Ungheria',
+            egypt: 'Egitto',
+            netherlands: 'Olanda',
+            russia: 'Russia'
+          };
+          var finalChoice = hasChoice(19) ? ' · scelta finale ' + (state.choices[19] === 0 ? 'A' : 'B') : '';
+          return chapterLabel(index) + ' · finale ' + endingNames[endingKey()] + finalChoice;
+        }
+        return chapterLabel(index);
       }
 
       function placeForChapter(index) {
@@ -1209,7 +1408,12 @@
         });
       }
 
-      function illustration(scene, title) {
+      function illustration(scene, title, index) {
+        var key = illustrationKey(index);
+        var image = developerAssets.vignettes[key] || developerAssets.legacyVignette;
+        if (image) {
+          return '<figure class="illustration"><img src="' + image + '" alt="' + svgEscape(title) + '"></figure>';
+        }
         var motifs = {
           seal: '<path d="M398 67l12 12-12 12-12-12z" fill="#a33b2d"/><path d="M396 76h4v8h-4z" fill="#e7c36f"/>',
           boots: '<path d="M386 69h12v22h-12zM406 69h12v22h-12z" fill="#704a34"/><path d="M381 87h18v7h-18zM401 87h18v7h-18z" fill="#46332b"/>',
@@ -1233,7 +1437,7 @@
           ending: '<path d="M373 94q20-36 40 0" fill="none" stroke="#66805b" stroke-width="6"/><path d="M382 91h23v7h-23z" fill="#805333"/><path d="M389 86q-5-9 3-14-2 7 4 8-4 3-2 6" fill="none" stroke="#879281" stroke-width="3"/><circle cx="393" cy="66" r="5" fill="#d2a94f"/>'
         };
         var motif = motifs[scene] || motifs.seal;
-        return '<figure class="illustration"><svg viewBox="0 0 520 230" role="img" aria-label="' + svgEscape(title) + '" xmlns="http://www.w3.org/2000/svg">' +
+        return '<figure class="illustration"><svg viewBox="0 0 520 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + svgEscape(title) + '" xmlns="http://www.w3.org/2000/svg">' +
           '<rect width="520" height="230" fill="#e9dfbf"/><path d="M0 166q90-33 170 0t170 0 180 0v64H0z" fill="#b5ac80"/>' +
           '<path d="M0 188q100-26 200 1t180-2 140 0v43H0z" fill="#7e8a65"/><path d="M0 206q90-13 190 1t180-1 150 0v24H0z" fill="#d2bd86"/>' +
           '<path d="M25 25h470v180H25z" fill="none" stroke="#896e3b" stroke-width="2"/><path d="M31 31h458v168H31z" fill="none" stroke="#bd9b50" stroke-width="1"/>' +
@@ -1254,7 +1458,10 @@
 
       function renderIndex() {
         list.textContent = '';
+        var visibleCount = 0;
         chapters.forEach(function (chapter, index) {
+          if (!developerMode && !dateIsOpen(chapter.day)) return;
+          visibleCount++;
           var button = document.createElement('button');
           var open = isOpen(index);
           button.className = 'chapter-link';
@@ -1264,12 +1471,19 @@
           button.innerHTML = '<span class="chapter-top"><span><span class="chapter-date">' + (chapter.day === 25 ? '25 dic' : chapter.day + ' dic') + '</span><span class="chapter-code"> · ' + chapterLabel(index) + '</span></span><span class="seal">' + (open ? '✦' : '·') + '</span></span><span class="chapter-name">' + chapter.title + '</span><span class="chapter-destination">' + placeForChapter(index) + '</span>';
           button.setAttribute('aria-label', open ? 'Apri ' + chapterLabel(index) + ': ' + chapter.title : chapterLabel(index) + ', non ancora disponibile');
           button.addEventListener('click', function () {
+            prepareDeveloperChapter(index);
             state.current = index;
             saveState();
             render();
           });
           list.appendChild(button);
         });
+        if (visibleCount === 0) {
+          var emptyMessage = document.createElement('p');
+          emptyMessage.className = 'index-empty';
+          emptyMessage.textContent = 'La prima tappa si svelerà l’8 dicembre.';
+          list.appendChild(emptyMessage);
+        }
       }
 
       function renderPage() {
@@ -1288,34 +1502,38 @@
           ? storyParagraphs(chapter.paragraphs) + '<p>' + chapter.continuation + '</p>'
           : storyParagraphs(branch, 'branch-prose');
         var ending = state.current === 19;
+        var choiceLocked = !developerMode && hasChoice(state.current);
+        var choiceNotice = choiceLocked
+          ? '<p class="choice-locked" role="status">Scelta confermata: non è possibile modificarla.</p>'
+          : '';
         if (ending) story += '<div class="ending"><h3>' + endingIntro().title + '</h3>' + (selectedEnding() ? '<p>' + selectedEnding() + '</p>' : '') + '</div>';
         var choices;
         if (ending) {
           choices = '<section class="choice-box" aria-labelledby="choice-title"><h3 id="choice-title">L’ultima annotazione</h3><p class="choice-prompt">' + chapter.prompt + '</p><div class="choices">' + optionsForChapter(state.current).map(function (option, i) {
-            return '<button class="choice" type="button" data-choice="' + i + '" aria-pressed="' + (state.choices[19] === i) + '"><span class="choice-mark">Finale · ' + (i === 0 ? 'sigillo d’oro' : 'sigillo verde') + '</span>' + option + '</button>';
-          }).join('') + '</div></section>';
+            return '<button class="choice" type="button" data-choice="' + i + '" aria-pressed="' + (state.choices[19] === i) + '"' + (choiceLocked ? ' disabled' : '') + '><span class="choice-mark">Finale · ' + (i === 0 ? 'sigillo d’oro' : 'sigillo verde') + '</span>' + option + '</button>';
+          }).join('') + '</div>' + choiceNotice + '</section>';
         } else {
           choices = '<section class="choice-box" aria-labelledby="choice-title"><h3 id="choice-title">Il bivio</h3><p class="choice-prompt">' + chapter.prompt + '</p><div class="choices">' + optionsForChapter(state.current).map(function (option, i) {
-            return '<button class="choice" type="button" data-choice="' + i + '" aria-pressed="' + (state.choices[state.current] === i) + '"><span class="choice-mark">Sentiero ' + (i === 0 ? 'della quercia' : 'del merlo') + '</span>' + option + '</button>';
-          }).join('') + '</div></section>';
+            return '<button class="choice" type="button" data-choice="' + i + '" aria-pressed="' + (state.choices[state.current] === i) + '"' + (choiceLocked ? ' disabled' : '') + '><span class="choice-mark">Sentiero ' + (i === 0 ? 'della quercia' : 'del merlo') + '</span>' + option + '</button>';
+          }).join('') + '</div>' + choiceNotice + '</section>';
         }
         var previous = state.current > 0 ? '<button class="button secondary" type="button" data-nav="prev">← Tappa precedente</button>' : '<span></span>';
         var next = state.current < chapters.length - 1
-          ? '<button class="button" type="button" data-nav="next" ' + (state.choices[state.current] === 0 || state.choices[state.current] === 1 ? '' : 'disabled') + '>Prosegui →</button>'
+          ? '<button class="button" type="button" data-nav="next" ' + (hasChoice(state.current) ? '' : 'disabled') + '>Prosegui →</button>'
           : '<span></span>';
         page.innerHTML = '<div class="page-content">' +
           '<div class="chapter-kicker">' + chapterLabel(state.current) + ' · ' + chapter.day + ' dicembre</div>' +
           '<p class="chapter-place">' + placeForChapter(state.current) + '</p>' +
           '<h2>' + chapter.title + '</h2><div class="ornament">✦ ❧ ✦</div>' +
           '<div class="story">' + story + '</div>' +
-          illustration(chapter.scene, 'Illustrazione miniata: ' + chapter.title) +
+          illustration(chapter.scene, 'Illustrazione miniata: ' + chapter.title, state.current) +
           '<p class="caption">Miniatura originale del pellegrinaggio · ' + chapterLabel(state.current) + ' di 20</p>' +
           choices +
           '<div class="navigation">' + previous + next + '</div></div>';
         Array.prototype.forEach.call(page.querySelectorAll('[data-choice]'), function (button) {
           button.addEventListener('click', function () {
+            if (!developerMode && hasChoice(state.current)) return;
             var choice = Number(button.getAttribute('data-choice'));
-            if (state.current === 19 && state.choices[19] === choice) return;
             if (state.choices[state.current] !== choice) {
               state.choices[state.current] = choice;
               for (var later = state.current + 1; later < chapters.length; later++) delete state.choices[later];
@@ -1349,7 +1567,7 @@
           if (chosen === 0 || chosen === 1) text += '<p class="branch-note"><strong>Scelta:</strong> ' + optionsForChapter(i)[chosen] + '</p>';
           pages.push('<section class="page print-page"><div class="page-content">' +
             '<div class="chapter-kicker">' + chapterLabel(i) + ' · ' + chapter.day + ' dicembre</div><p class="chapter-place">' + placeForChapter(i) + '</p><h2>' + chapter.title + '</h2><div class="ornament">✦ ❧ ✦</div>' +
-            '<div class="story">' + text + '</div>' + illustration(chapter.scene, 'Illustrazione miniata: ' + chapter.title) +
+            '<div class="story">' + text + '</div>' + illustration(chapter.scene, 'Illustrazione miniata: ' + chapter.title, i) +
             '<p class="caption">Miniatura originale del pellegrinaggio</p></div></section>');
         }
         var old = document.getElementById('print-pages');
@@ -1366,21 +1584,203 @@
         }, 1000);
       }
 
+      function updateDeveloperControls() {
+        profileToggle.setAttribute('aria-pressed', String(developerMode));
+        profileToggle.textContent = developerMode ? 'Esci dal profilo programmatore' : 'Profilo programmatore';
+        developerTools.hidden = !developerMode;
+        document.getElementById('vignette-image-label').textContent =
+          'Vignetta per ' + illustrationLabel(state.current);
+      }
+
+      function handleImageUpload(input, assetName) {
+        input.addEventListener('change', function () {
+          if (!developerMode || !input.files || !input.files.length) return;
+          var targetRouteKey = assetName === 'vignette' ? illustrationKey(state.current) : '';
+          var targetRouteLabel = assetName === 'vignette' ? illustrationLabel(state.current) : '';
+          var file = input.files[0];
+          if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
+            developerStatus.textContent = 'Scegli un’immagine PNG, JPG, WebP o GIF.';
+            input.value = '';
+            return;
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            developerStatus.textContent = 'L’immagine supera il limite di 10 MB.';
+            input.value = '';
+            return;
+          }
+
+          var reader = new FileReader();
+          reader.onerror = function () {
+            developerStatus.textContent = 'Impossibile leggere il file selezionato.';
+            input.value = '';
+          };
+          reader.onload = function () {
+            var image = new Image();
+            image.onerror = function () {
+              developerStatus.textContent = 'Il file selezionato non contiene un’immagine leggibile.';
+              input.value = '';
+            };
+            image.onload = function () {
+              if (!image.naturalWidth || !image.naturalHeight) {
+                developerStatus.textContent = 'L’immagine selezionata non ha dimensioni valide.';
+                input.value = '';
+                return;
+              }
+              var canvas = document.createElement('canvas');
+              var context = canvas.getContext('2d');
+              if (!context) {
+                developerStatus.textContent = 'Il browser non può elaborare questa immagine.';
+                input.value = '';
+                return;
+              }
+              var dataUrl = '';
+              var isVignette = assetName === 'vignette';
+              var maxDimension = isVignette ? 768 : 1400;
+              var quality = isVignette ? 0.72 : 0.78;
+              for (var attempt = 0; attempt < 4; attempt++) {
+                var sourceX = 0;
+                var sourceY = 0;
+                var sourceWidth = image.naturalWidth;
+                var sourceHeight = image.naturalHeight;
+                if (isVignette) {
+                  var targetAspect = 3 / 2;
+                  if (sourceWidth / sourceHeight > targetAspect) {
+                    sourceWidth = sourceHeight * targetAspect;
+                    sourceX = (image.naturalWidth - sourceWidth) / 2;
+                  } else {
+                    sourceHeight = sourceWidth / targetAspect;
+                    sourceY = (image.naturalHeight - sourceHeight) / 2;
+                  }
+                  canvas.width = Math.max(3, Math.round(maxDimension / 3) * 3);
+                  canvas.height = canvas.width * 2 / 3;
+                } else {
+                  var scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+                  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                }
+                context.fillStyle = '#f7f0dd';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                if (isVignette) {
+                  context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
+                } else {
+                  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                }
+                try {
+                  dataUrl = canvas.toDataURL('image/jpeg', quality);
+                } catch (error) {
+                  console.error('Impossibile elaborare l’immagine selezionata.', error);
+                  developerStatus.textContent = 'Impossibile elaborare l’immagine selezionata.';
+                  input.value = '';
+                  return;
+                }
+                if (isStoredImage(dataUrl)) break;
+                maxDimension *= 0.75;
+                quality *= 0.85;
+              }
+              if (!isStoredImage(dataUrl)) {
+                developerStatus.textContent = 'Immagine ancora troppo grande dopo la compressione; prova un file più semplice.';
+                input.value = '';
+                return;
+              }
+              if (!developerMode) {
+                input.value = '';
+                return;
+              }
+              var nextAssets = {
+                banner: developerAssets.banner,
+                legacyVignette: developerAssets.legacyVignette,
+                vignettes: Object.assign({}, developerAssets.vignettes)
+              };
+              if (isVignette) nextAssets.vignettes[targetRouteKey] = dataUrl;
+              else nextAssets.banner = dataUrl;
+              if (saveDeveloperAssets(nextAssets)) {
+                developerStatus.textContent = assetName === 'banner'
+                  ? 'Sfondo del banner aggiornato e salvato in questo browser.'
+                  : 'Vignetta di ' + targetRouteLabel + ' aggiornata e salvata in questo browser.';
+              }
+              input.value = '';
+            };
+            image.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
       function render() {
         renderIndex();
         renderPage();
         var reached = latestReached() + 1;
         progress.textContent = 'Tappe esplorate: ' + Math.min(reached, chapters.length) + ' / 20 · Scelte salvate su questo dispositivo';
+        updateDeveloperControls();
+        var resetButton = document.getElementById('reset');
+        resetButton.disabled = hasAnyChoice() && !developerMode;
+        resetButton.title = resetButton.disabled ? 'Le scelte dei bivi sono definitive nel profilo lettore.' : '';
       }
 
       document.getElementById('print').addEventListener('click', printBook);
+      profileToggle.addEventListener('click', function () {
+        if (!canUseDeveloperMode) return;
+        var nextMode = !developerMode;
+        try {
+          if (nextMode) localStorage.setItem(PROFILE_KEY, 'programmer');
+          else localStorage.removeItem(PROFILE_KEY);
+        } catch (error) {
+          console.error('Impossibile salvare il profilo programmatore.', error);
+          developerStatus.textContent = 'Impossibile salvare il profilo programmatore in questo browser.';
+          return;
+        }
+        developerMode = nextMode;
+        if (developerMode) {
+          prepareDeveloperChapter(state.current);
+          saveState();
+          developerStatus.textContent = 'Profilo programmatore attivo: tutte le tappe e i bivi sono esplorabili.';
+        } else {
+          var latestAvailable = 0;
+          for (var index = 1; index < chapters.length; index++) {
+            if (!dateIsOpen(chapters[index].day) || !isReachable(index)) break;
+            latestAvailable = index;
+          }
+          if (!dateIsOpen(chapters[state.current].day) || !isReachable(state.current)) {
+            state.current = latestAvailable;
+            saveState();
+          }
+          developerStatus.textContent = 'Profilo lettore attivo: le scelte confermate non sono modificabili.';
+        }
+        render();
+      });
+      handleImageUpload(document.getElementById('banner-image'), 'banner');
+      handleImageUpload(document.getElementById('vignette-image'), 'vignette');
+      document.getElementById('clear-images').addEventListener('click', function () {
+        if (!developerMode) return;
+        if (saveDeveloperAssets({ banner: '', legacyVignette: '', vignettes: {} })) {
+          developerStatus.textContent = 'Immagini originali ripristinate.';
+        }
+      });
+      document.getElementById('clear-current-vignette').addEventListener('click', function () {
+        if (!developerMode) return;
+        var targetRouteKey = illustrationKey(state.current);
+        var nextAssets = {
+          banner: developerAssets.banner,
+          legacyVignette: developerAssets.legacyVignette,
+          vignettes: Object.assign({}, developerAssets.vignettes)
+        };
+        delete nextAssets.vignettes[targetRouteKey];
+        if (saveDeveloperAssets(nextAssets)) {
+          developerStatus.textContent = 'Vignetta personalizzata rimossa da ' + illustrationLabel(state.current) + '.';
+        }
+      });
       document.getElementById('reset').addEventListener('click', function () {
+        if (hasAnyChoice() && !developerMode) return;
         if (!window.confirm('Vuoi cancellare tutte le scelte e ricominciare il pellegrinaggio?')) return;
         state = { current: 0, choices: {} };
         saveState();
         render();
       });
 
+      if (developerMode) {
+        prepareDeveloperChapter(state.current);
+        saveState();
+      }
       render();
     })();
   </script>

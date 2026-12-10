@@ -333,10 +333,10 @@
       <p class="developer-note">Tutte le tappe e i bivi sono esplorabili. Carica una miniatura per la tappa e il ramo attualmente visualizzati; ogni versione può avere la sua immagine. Per pubblicarle, esporta il file nella cartella del progetto e poi esegui commit e push.</p>
       <div class="developer-controls">
         <label for="banner-image">Immagine di sfondo del banner
-          <input id="banner-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <input id="banner-image" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.avif,.gif,.bmp">
         </label>
         <label for="vignette-image"><span id="vignette-image-label">Immagine della vignetta per la tappa visualizzata</span>
-          <input id="vignette-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <input id="vignette-image" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.avif,.gif,.bmp">
         </label>
       </div>
       <div class="developer-actions">
@@ -1160,10 +1160,18 @@
       applyDeveloperAssets();
 
       function isLocalDevelopment() {
+        var hostname = window.location.hostname;
+        var isPrivateNetwork =
+          /^10\./.test(hostname) ||
+          /^192\.168\./.test(hostname) ||
+          /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(hostname);
+        var developerQuery = new URLSearchParams(window.location.search).get('developer') === '1';
         return window.location.protocol === 'file:' ||
-          window.location.hostname === 'localhost' ||
-          window.location.hostname === '127.0.0.1' ||
-          window.location.hostname === '::1';
+          hostname === 'localhost' ||
+          hostname === '127.0.0.1' ||
+          hostname === '::1' ||
+          isPrivateNetwork ||
+          developerQuery;
       }
 
       function loadState() {
@@ -1274,8 +1282,10 @@
 
       function saveDeveloperAssets(nextAssets) {
         var serialized = JSON.stringify(nextAssets);
-        if (serialized.length > 1900000) {
-          developerStatus.textContent = 'Spazio immagini esaurito: riduci o rimuovi alcune vignette prima di aggiungerne altre.';
+        var sizeLimit = 4600000;
+        if (serialized.length > sizeLimit) {
+          var usedMb = (serialized.length / 1024 / 1024).toFixed(1);
+          developerStatus.textContent = 'Spazio immagini esaurito (' + usedMb + ' MB). Esporta le immagini pubbliche o ripristina quelle già usate prima di aggiungerne altre.';
           return false;
         }
         try {
@@ -1689,14 +1699,22 @@
         developerStatus.textContent = 'public-assets.json scaricato. Copialo nella cartella del progetto, poi fai commit e push per aggiornare il sito.';
       }
 
+      function isSupportedImageFile(file) {
+        var mime = String(file.type || '').toLowerCase();
+        var extension = String(file.name || '').split('.').pop().toLowerCase();
+        var supportedMime = /^(image\/(png|jpeg|pjpeg|webp|avif|gif|bmp))$/.test(mime);
+        var supportedExtension = /^(png|jpg|jpeg|webp|avif|gif|bmp)$/.test(extension);
+        return supportedMime || supportedExtension;
+      }
+
       function handleImageUpload(input, assetName) {
         input.addEventListener('change', function () {
           if (!developerMode || !input.files || !input.files.length) return;
           var targetRouteKey = assetName === 'vignette' ? illustrationKey(state.current) : '';
           var targetRouteLabel = assetName === 'vignette' ? illustrationLabel(state.current) : '';
           var file = input.files[0];
-          if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
-            developerStatus.textContent = 'Scegli un’immagine PNG, JPG, WebP o GIF.';
+          if (!isSupportedImageFile(file)) {
+            developerStatus.textContent = 'Scegli un’immagine PNG, JPG, WebP, AVIF, GIF o BMP.';
             input.value = '';
             return;
           }
@@ -1732,8 +1750,8 @@
               }
               var dataUrl = '';
               var isVignette = assetName === 'vignette';
-              var maxDimension = isVignette ? 768 : 1400;
-              var quality = isVignette ? 0.72 : 0.78;
+              var maxDimension = isVignette ? 640 : 1200;
+              var quality = isVignette ? 0.62 : 0.72;
               for (var attempt = 0; attempt < 4; attempt++) {
                 var sourceX = 0;
                 var sourceY = 0;

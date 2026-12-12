@@ -1748,10 +1748,12 @@
                 input.value = '';
                 return;
               }
+              context.imageSmoothingEnabled = true;
+              context.imageSmoothingQuality = 'high';
               var dataUrl = '';
               var isVignette = assetName === 'vignette';
-              var maxDimension = isVignette ? 640 : 1200;
-              var quality = isVignette ? 0.62 : 0.72;
+              var maxDimension = isVignette ? 1200 : 1800;
+              var quality = isVignette ? 0.92 : 0.94;
               for (var attempt = 0; attempt < 4; attempt++) {
                 var sourceX = 0;
                 var sourceY = 0;
